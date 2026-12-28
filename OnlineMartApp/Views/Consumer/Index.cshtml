@@ -1,0 +1,172 @@
+@model IEnumerable<PowerGridApp.Components.Consumer>
+@{
+    ViewData["Title"] = "Consumer Directory Management";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-green: #198754;
+        --grid-dark: #212529;
+    }
+
+    .page-container {
+        padding: 40px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    /* Industrial Header - Consistent Big Font Scale */
+    .management-header {
+        background: linear-gradient(135deg, var(--grid-dark) 0%, #343a40 100%);
+        color: white;
+        padding: 40px; /* Massive Padding */
+        border-radius: 20px;
+        border-bottom: 8px solid var(--grid-yellow); /* Heavy Industry Accent */
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        margin-bottom: 40px;
+    }
+
+    .main-title {
+        font-size: 2.2rem; /* Consistent 2.2rem Title */
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: -1px;
+    }
+
+    .btn-create-custom {
+        background-color: var(--grid-green) !important;
+        color: white !important;
+        font-weight: 800;
+        padding: 15px 35px;
+        border-radius: 12px;
+        font-size: 1rem;
+        text-transform: uppercase;
+        transition: 0.3s;
+        border: none;
+    }
+
+    .btn-create-custom:hover {
+        background-color: #146c43 !important;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(25, 135, 84, 0.3);
+    }
+
+    /* Enhanced Table Card */
+    .table-card {
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+        border: none;
+        overflow: hidden;
+    }
+
+    .custom-table {
+        margin-bottom: 0;
+        font-size: 1.1rem; /* Consistent 1.1rem Body Font */
+    }
+
+    .custom-table thead th {
+        background-color: var(--grid-dark);
+        color: var(--grid-yellow);
+        padding: 20px;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 1.5px;
+        border-bottom: 4px solid var(--grid-yellow);
+    }
+
+    .custom-table tbody td {
+        padding: 24px 20px; /* Large padding for "big" feel */
+        vertical-align: middle;
+        border-bottom: 1px solid #f2f2f2;
+    }
+
+    /* Management Links */
+    .action-link-custom {
+        text-decoration: none;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        padding: 10px 15px;
+        border-radius: 8px;
+        transition: 0.2s;
+        display: inline-block;
+    }
+
+    .link-details { color: #0d6efd; border: 1px solid #0d6efd; }
+    .link-details:hover { background: #0d6efd; color: white !important; }
+    
+    .link-edit { color: #ff9800; border: 1px solid #ff9800; }
+    .link-edit:hover { background: #ff9800; color: white !important; }
+    
+    .link-delete { color: #dc3545; border: 1px solid #dc3545; }
+    .link-delete:hover { background: #dc3545; color: white !important; }
+</style>
+
+<div class="page-container">
+    <div class="container-fluid">
+        <div class="management-header d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="main-title mb-1">
+                    <i class="bi bi-people-fill text-warning me-3"></i> CONSUMER DIRECTORY
+                </h1>
+                <p class="mb-0 text-white-50 fs-5">Administrative portal for consumer profile auditing and grid node assignments.</p>
+            </div>
+            <div>
+                <a asp-action="Create" class="btn btn-create-custom shadow-lg">
+                    <i class="bi bi-person-plus-fill me-2"></i> Register New Consumer
+                </a>
+            </div>
+        </div>
+
+        <div class="table-card card">
+            <div class="table-responsive">
+                <table class="table custom-table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Account Name</th>
+                            <th>Contact Node</th>
+                            <th>Registry Email</th>
+                            <th class="text-end pe-5">Grid Management Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach(var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-dark">
+                                    <i class="bi bi-person-circle me-2 text-muted"></i>@item.Name
+                                </td>
+                                <td><i class="bi bi-telephone-fill text-muted me-2 small"></i>@item.PhoneNo</td>
+                                <td class="text-primary fw-600">
+                                    <i class="bi bi-envelope-at me-2 small"></i>@item.EmailAddress
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group shadow-sm">
+                                        <a asp-action="Details" asp-route-id="@item.ConsumerId" class="action-link-custom link-details">
+                                            <i class="bi bi-info-circle-fill"></i> Details
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@item.ConsumerId" class="action-link-custom link-edit ms-2">
+                                            <i class="bi bi-pencil-square"></i> Edit
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.ConsumerId" class="action-link-custom link-delete ms-2">
+                                            <i class="bi bi-trash3-fill"></i> Delete
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-4 text-center text-muted small">
+            <i class="bi bi-shield-lock me-1"></i> Secure Administrative Access — Consumer registry synchronized for April 2026 Audit cycle.
+        </div>
+    </div>
+</div>

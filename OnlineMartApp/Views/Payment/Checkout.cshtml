@@ -1,0 +1,162 @@
+﻿@model PowerGridApp.Components.Bill
+
+@{
+    ViewData["Title"] = "Secure Energy Payment";
+    // Usually uses the standard layout for a cleaner checkout experience
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-green: #198754;
+        --grid-dark: #212529;
+    }
+
+    .page-container {
+        padding: 60px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+    }
+
+    /* Industrial Checkout Card */
+    .checkout-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 15px 50px rgba(0,0,0,0.12);
+        border: none;
+        border-top: 8px solid var(--grid-yellow); /* Signature accent */
+    }
+
+    .checkout-header {
+        background-color: var(--grid-dark);
+        color: white;
+        padding: 30px;
+        text-align: center;
+    }
+
+    .main-title {
+        font-size: 2.2rem; /* Consistent Big Font Scale */
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0;
+    }
+
+    .amount-display {
+        font-size: 4rem; /* Massive scale for the payment amount */
+        font-weight: 900;
+        color: var(--grid-dark);
+        margin: 20px 0;
+        letter-spacing: -2px;
+    }
+
+    .payment-method-box {
+        background-color: #f8f9fa;
+        padding: 25px;
+        border-radius: 12px;
+        border: 2px solid #eee;
+        text-align: left;
+        margin-bottom: 30px;
+    }
+
+    .method-title {
+        font-size: 1.15rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--grid-dark);
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+    }
+
+    .btn-payment {
+        background-color: var(--grid-green) !important;
+        border: none;
+        color: white;
+        font-weight: 800;
+        padding: 20px;
+        border-radius: 12px;
+        font-size: 1.2rem; /* Extra large for CTA */
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: 0.3s;
+    }
+
+        .btn-payment:hover {
+            background-color: #146c43 !important;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(25, 135, 84, 0.3);
+        }
+
+    .btn-cancel {
+        font-weight: 700;
+        font-size: 1rem;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: #6c757d;
+        transition: 0.2s;
+    }
+
+        .btn-cancel:hover {
+            color: #dc3545;
+        }
+</style>
+
+<div class="page-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="checkout-card card">
+                    <div class="checkout-header">
+                        <h1 class="main-title">
+                            <i class="bi bi-shield-lock-fill text-warning me-2"></i>SECURE CHECKOUT
+                        </h1>
+                    </div>
+
+                    <div class="card-body p-5 text-center">
+                        <p class="text-muted fw-bold text-uppercase small letter-spacing-1 mb-0">
+                            Authorized Payment for Bill Reference #@Model.BillId
+                        </p>
+                        
+                        <div class="amount-display">
+                            <span class="fs-2 align-top text-muted fw-normal">₹</span>@Model.TotalAmount
+                        </div>
+                        
+                        <div class="payment-method-box">
+                            <div class="method-title">
+                                <i class="bi bi-credit-card-2-back-fill text-primary me-3 fs-4"></i>
+                                GRID_SIMULATOR GATEWAY
+                            </div>
+                            <p class="mb-0 text-muted fs-6">
+                                Standard encrypted transaction. This is a verified simulation of the Smart Grid payment interface.
+                            </p>
+                        </div>
+
+                        <form asp-action="ProcessPayment" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="billId" value="@Model.BillId" />
+                            <button type="submit" class="btn btn-payment w-100 shadow-lg">
+                                <i class="bi bi-wallet2 me-2"></i> AUTHORIZE & MAKE PAYMENT
+                            </button>
+                        </form>
+
+                        <div class="mt-4">
+                            <a asp-controller="Billing" asp-action="Index" class="btn-cancel">
+                                <i class="bi bi-x-circle me-1"></i> ABORT TRANSACTION
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-light border-0 py-3 text-center">
+                        <small class="text-muted fw-bold">
+                            <i class="bi bi-patch-check-fill text-success me-1"></i> SSL SECURED 256-BIT ENCRYPTION
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,141 @@
+﻿@{
+    ViewData["Title"] = "Customer Dashboard";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-green: #198754;
+        --grid-dark: #212529;
+    }
+
+    .dashboard-wrapper {
+        padding: 60px 20px;
+        background-color: #f8f9fa;
+        min-height: 80vh;
+    }
+
+    /* Industrial Welcome Module */
+    .welcome-container {
+        padding: 60px;
+        background: #ffffff;
+        border-radius: 24px;
+        position: relative;
+        overflow: hidden;
+        border: none;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.06);
+        border-left: 10px solid var(--grid-yellow); /* Heavy Industrial Border */
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .portal-tag {
+        color: var(--grid-dark);
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-size: 0.95rem;
+        background: var(--grid-yellow);
+        padding: 5px 15px;
+        border-radius: 4px;
+        display: inline-block;
+    }
+
+    .welcome-text {
+        font-size: 3.2rem; /* Big Title Scale */
+        font-weight: 900;
+        color: var(--grid-dark);
+        margin-top: 25px;
+        margin-bottom: 30px;
+        text-transform: uppercase;
+        letter-spacing: -1.5px;
+        line-height: 1.1;
+    }
+
+    /* Grid Status Module */
+    .grid-status {
+        display: inline-flex;
+        align-items: center;
+        background: #f8f9fa;
+        padding: 12px 25px;
+        border-radius: 12px;
+        border: 2px solid #eee;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--grid-dark);
+    }
+
+    .status-dot {
+        height: 12px;
+        width: 12px;
+        background-color: var(--grid-green);
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 12px;
+        box-shadow: 0 0 10px rgba(25, 135, 84, 0.5);
+        animation: pulse-green 2s infinite;
+    }
+
+    @@keyframes pulse-green {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(25, 135, 84, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(25, 135, 84, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(25, 135, 84, 0); }
+    }
+
+    .customer-info-text {
+        font-size: 1.15rem; /* Big Body Font */
+        line-height: 1.8;
+        color: #495057;
+        margin-top: 40px;
+        max-width: 750px;
+    }
+
+    .highlight-name {
+        color: var(--grid-green);
+        font-weight: 800;
+        border-bottom: 3px solid var(--grid-yellow);
+    }
+
+    /* Decorative Watermark */
+    .watermark-icon {
+        position: absolute;
+        right: -20px;
+        bottom: -40px;
+        font-size: 18rem;
+        color: rgba(0,0,0,0.03);
+        transform: rotate(-10deg);
+        pointer-events: none;
+    }
+</style>
+
+<div class="dashboard-wrapper">
+    <div class="welcome-container">
+        <i class="bi bi-lightning-charge-fill watermark-icon"></i>
+        
+        <div class="d-flex align-items-center">
+            <span class="portal-tag">Official Consumer Portal</span>
+        </div>
+
+        <h1 class="welcome-text">Account Control <br /><span class="text-muted">Dashboard</span></h1>
+        
+        <div class="grid-status shadow-sm">
+            <span class="status-dot"></span>
+            LIVE GRID CONNECTION: <span class="text-success ms-2">OPTIMAL</span>
+        </div>
+
+        <div class="customer-info-text">
+            <p>
+                Authorized Access: <span class="highlight-name">@ViewBag.CustomerName</span>. <br />
+                Your smart grid node is currently synchronized and reporting telemetry in real-time. 
+                Utilize the <strong>Customer Services</strong> interface above to manage billing, 
+                monitor usage, or report technical anomalies.
+            </p>
+        </div>
+
+        <div class="mt-5 pt-4 border-top">
+            <small class="text-muted text-uppercase fw-bold letter-spacing-1">
+                <i class="bi bi-shield-check me-2 text-success"></i> Secure Session Active — Chennai Hub
+            </small>
+        </div>
+    </div>
+</div>

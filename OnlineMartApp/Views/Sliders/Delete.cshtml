@@ -1,0 +1,172 @@
+﻿@model PowerGridApp.Components.Slider
+
+@{
+    ViewData["Title"] = "Delete Slider Asset";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-dark: #212529;
+        --grid-danger: #dc3545;
+    }
+
+    .page-container {
+        padding: 50px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    /* Large Industrial Warning Container */
+    .delete-container {
+        max-width: 900px; /* Slightly wider for bigger fonts */
+        margin: 0 auto;
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 15px 45px rgba(0,0,0,0.12);
+        border-top: 6px solid var(--grid-danger); /* Red accent for delete */
+    }
+
+    .delete-header {
+        background-color: #fff8f8;
+        padding: 40px;
+        text-align: center;
+        border-bottom: 2px solid #fee2e2;
+    }
+
+    .main-warning-title {
+        font-size: 2.2rem; /* Consistent Big Font Scale */
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: -1px;
+    }
+
+    .delete-body {
+        padding: 45px;
+    }
+
+    /* Definition List Styling - Big Font */
+    dt {
+        color: #6c757d;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+        margin-top: 20px;
+    }
+
+    dd {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--grid-dark);
+        border-bottom: 2px solid #f8f9fa;
+        padding-bottom: 8px;
+        margin-bottom: 0;
+    }
+
+    /* Desaturated Preview */
+    .img-delete-preview {
+        max-width: 250px;
+        height: auto;
+        border-radius: 12px;
+        opacity: 0.6;
+        filter: grayscale(100%);
+        border: 4px solid #f1f1f1;
+        transition: 0.3s;
+    }
+
+        .img-delete-preview:hover {
+            filter: grayscale(0%);
+            opacity: 1;
+            border-color: var(--grid-danger);
+        }
+
+    /* Action Buttons - Large Scale */
+    .btn-delete-confirm {
+        background-color: var(--grid-danger);
+        color: white;
+        font-weight: 800;
+        padding: 15px 40px;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        border: none;
+        transition: 0.3s;
+    }
+
+        .btn-delete-confirm:hover {
+            background-color: #bb2d3b;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(220, 53, 69, 0.3);
+            color: white;
+        }
+
+    .btn-cancel-custom {
+        font-weight: 700;
+        padding: 15px 40px;
+        border-radius: 10px;
+        font-size: 1.1rem;
+    }
+</style>
+
+<div class="page-container">
+    <div class="delete-container">
+        <div class="delete-header">
+            <div class="mb-3">
+                <i class="bi bi-exclamation-octagon-fill text-danger" style="font-size: 4rem;"></i>
+            </div>
+            <h2 class="main-warning-title text-danger mb-2">Confirm Asset Deletion</h2>
+            <p class="text-muted fs-5 mb-0">Action cannot be undone. Asset will be purged from the grid repository.</p>
+        </div>
+
+        <div class="delete-body">
+            <div class="row align-items-center">
+                <div class="col-md-7 pe-md-5">
+                    <dl class="row">
+                        <dt class="col-sm-4">Slider Title</dt>
+                        <dd class="col-sm-8 text-danger">@Html.DisplayFor(model => model.Title)</dd>
+
+                        <dt class="col-sm-4">Repository Path</dt>
+                        <dd class="col-sm-8 small text-muted font-monospace py-2">@Html.DisplayFor(model => model.FilePath)</dd>
+
+                        <dt class="col-sm-4">Grid Resolution</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-dark px-3 py-2">@Model.Width x @Model.Height PIXELS</span>
+                        </dd>
+
+                        <dt class="col-sm-4">File Footprint</dt>
+                        <dd class="col-sm-8">@(Model.Size / 1024) KB</dd>
+                    </dl>
+                </div>
+                
+                <div class="col-md-5 text-center border-start py-3">
+                    <p class="small text-uppercase fw-bold text-muted mb-3">Removal Preview</p>
+                    <img src="@Model.FilePath" class="img-delete-preview mb-3 shadow-sm" />
+                    <div class="badge bg-danger-subtle text-danger border border-danger px-3 py-2">
+                        <i class="bi bi-trash3-fill me-2"></i>MARKED FOR REMOVAL
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-top">
+                <form asp-action="Delete" class="d-flex justify-content-center">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-cancel-custom shadow-sm">
+                        <i class="bi bi-arrow-left me-2"></i>CANCEL
+                    </a>
+                    
+                    <button type="submit" class="btn btn-delete-confirm ms-3 shadow-sm">
+                        <i class="bi bi-trash-fill me-2"></i>PERMANENTLY DELETE
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4 text-center text-muted small">
+        <i class="bi bi-shield-lock me-1"></i> Authorized Administrative Action Required
+    </div>
+</div>

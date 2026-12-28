@@ -1,0 +1,166 @@
+@model PowerGridApp.Components.ComplianceReport
+@{
+    ViewData["Title"] = "Create Compliance Report";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-green: #198754;
+        --grid-dark: #212529;
+    }
+
+    .page-container {
+        padding: 50px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    /* Industrial Card Styling */
+    .form-container {
+        background: white;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        border-top: 6px solid var(--grid-yellow); /* Signature accent */
+    }
+
+    .main-title {
+        font-size: 2.2rem; /* Consistent Big Font Scale */
+        font-weight: 800;
+        color: var(--grid-dark);
+        text-transform: uppercase;
+        letter-spacing: -1px;
+        border-left: 8px solid var(--grid-yellow);
+        padding-left: 20px;
+        margin-bottom: 35px;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: var(--grid-dark);
+        font-size: 1.1rem; /* Big labels */
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-control, .input-group-text {
+        padding: 12px 15px;
+        font-size: 1.1rem;
+        border-radius: 8px;
+        border: 2px solid #e9ecef;
+    }
+
+        .form-control:focus {
+            border-color: var(--grid-yellow);
+            box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.1);
+        }
+
+    .btn-finalize {
+        background-color: var(--grid-green) !important;
+        border: none;
+        color: white;
+        font-weight: 700;
+        padding: 15px 35px;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        transition: 0.3s;
+        text-transform: uppercase;
+    }
+
+        .btn-finalize:hover {
+            background-color: #146c43 !important;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(25, 135, 84, 0.3);
+        }
+
+    .btn-cancel {
+        background-color: #6c757d;
+        color: white;
+        font-weight: 600;
+        padding: 15px 30px;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        border: none;
+        transition: 0.3s;
+        text-transform: uppercase;
+    }
+
+        .btn-cancel:hover {
+            background-color: #5a6268;
+            color: white;
+        }
+
+    .section-divider {
+        height: 2px;
+        background-color: #f0f0f0;
+        margin: 30px 0;
+    }
+</style>
+
+<div class="page-container">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-7">
+            <h2 class="main-title">Create Compliance Report</h2>
+            
+            <div class="form-container">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="ReportDate" class="form-label">System Report Date</label>
+                        <input asp-for="ReportDate" class="form-control" type="date" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="ReportDate" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 form-group mb-4">
+                            <label asp-for="TotalUnitsConsumed" class="form-label">Total Grid Consumption</label>
+                            <div class="input-group">
+                                <input asp-for="TotalUnitsConsumed" class="form-control" placeholder="0.00" />
+                                <span class="input-group-text bg-light fw-bold">kWh</span>
+                            </div>
+                            <span asp-validation-for="TotalUnitsConsumed" class="text-danger small"></span>
+                        </div>
+                        
+                        <div class="col-md-6 form-group mb-4">
+                            <label asp-for="RevenueGenerated" class="form-label">Total Revenue Generated</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light fw-bold">₹</span>
+                                <input asp-for="RevenueGenerated" class="form-control" placeholder="0.00" />
+                            </div>
+                            <span asp-validation-for="RevenueGenerated" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group mb-5">
+                        <label asp-for="Remarks" class="form-label">Compliance Audit Remarks</label>
+                        <textarea asp-for="Remarks" class="form-control" rows="4" placeholder="Enter formal audit notes or regulatory observations..."></textarea>
+                        <span asp-validation-for="Remarks" class="text-danger small"></span>
+                    </div>
+
+                    <div class="section-divider"></div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a asp-action="Index" class="btn btn-cancel shadow-sm">
+                            <i class="bi bi-arrow-left me-2"></i>Back to List
+                        </a>
+                        <button type="submit" class="btn btn-finalize shadow-sm">
+                            <i class="bi bi-shield-check me-2"></i>Finalize Grid Report
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="mt-4 text-center text-muted small">
+                <i class="bi bi-info-circle me-1"></i> Reports finalized here are logged for regulatory compliance auditing.
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

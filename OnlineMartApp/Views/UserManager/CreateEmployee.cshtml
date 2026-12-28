@@ -1,0 +1,135 @@
+﻿@model PowerGridApp.Components.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Provision Staff Account";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .business-card {
+        background: #ffffff;
+        border-radius: 24px;
+        width: 650px; /* Slightly wider for the grid layout */
+        max-width: 95%;
+        margin: 50px auto;
+        padding: 50px;
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        border-top: 10px solid #ffc107;
+    }
+
+    .form-label {
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        color: #64748b;
+        letter-spacing: 1px;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .form-control, .form-select {
+        border-radius: 12px;
+        padding: 12px;
+        border: 2px solid #f1f5f9;
+        background: #f8fafc;
+        transition: 0.3s;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #ffc107;
+            background: #fff;
+            outline: none;
+            box-shadow: none;
+        }
+
+    .btn-save {
+        background: #212529;
+        color: white;
+        font-weight: 800;
+        text-transform: uppercase;
+        border-radius: 12px;
+        padding: 18px;
+        letter-spacing: 1px;
+        border: none;
+        transition: 0.3s;
+    }
+
+        .btn-save:hover {
+            background: #000;
+            transform: translateY(-2px);
+            color: #ffc107;
+        }
+</style>
+
+<div class="business-card">
+    <div class="text-center mb-5">
+        <i class="bi bi-person-badge-fill text-warning" style="font-size: 4rem;"></i>
+        <h2 class="fw-bold mt-3">Staff Provisioning</h2>
+        <p class="text-muted">Generate specialized credentials for grid operational personnel.</p>
+    </div>
+
+    <form asp-action="CreateEmployee" method="post">
+        @Html.AntiForgeryToken()
+        
+        @* Summary shows errors if passwords don't match or email exists *@
+        <div asp-validation-summary="ModelOnly" class="text-danger fw-bold small mb-4"></div>
+
+        <div class="mb-4">
+            <label class="form-label">Assigned Operational Role</label>
+            <select name="selectedRole" asp-items="ViewBag.Roles" class="form-select shadow-none">
+                <option value="">-- Select Grid Responsibility --</option>
+            </select>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Name" class="form-label">Full Identity Name</label>
+            <input asp-for="Name" class="form-control" placeholder="E.g. Akash Sharma" />
+            <span asp-validation-for="Name" class="text-danger small fw-bold"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Email" class="form-label">Corporate Email Address</label>
+            <input asp-for="Email" class="form-control" placeholder="staff@powergrid.com" />
+            <span asp-validation-for="Email" class="text-danger small fw-bold"></span>
+        </div>
+
+        @* Password Fields Row *@
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <label asp-for="Password" class="form-label">Initial Access Key</label>
+                <input asp-for="Password" class="form-control" type="password" placeholder="••••••••" />
+                <span asp-validation-for="Password" class="text-danger small fw-bold"></span>
+            </div>
+
+            @* NEW FIELD ADDED HERE TO FIX THE VALIDATION ERROR *@
+            <div class="col-md-6 mb-4">
+                <label asp-for="ConfirmPassword" class="form-label">Verify Access Key</label>
+                <input asp-for="ConfirmPassword" class="form-control" type="password" placeholder="••••••••" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger small fw-bold"></span>
+            </div>
+        </div>
+
+        <div class="mt-2">
+            <button type="submit" class="btn btn-save w-100 shadow-sm">
+                Authorize & Create Account
+            </button>
+        </div>
+
+        <div class="text-center mt-4">
+            <a asp-action="Index" class="text-decoration-none text-muted small fw-bold">
+                <i class="bi bi-arrow-left me-1"></i> Return to Registry
+            </a>
+        </div>
+    </form>
+</div>
+
+<div class="text-center text-muted small mb-5">
+    <i class="bi bi-shield-lock-fill me-1"></i> SECURE PROVISIONING HUB — CHENNAI NODE — 2026
+</div>
+
+@section Scripts {
+    @* Essential for client-side validation messages to show up instantly *@
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

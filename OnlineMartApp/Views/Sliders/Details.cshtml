@@ -1,0 +1,178 @@
+﻿@model PowerGridApp.Components.Slider
+
+@{
+    ViewData["Title"] = "Slider Asset Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-dark: #212529;
+        --grid-blue: #0d6efd;
+    }
+
+    .page-container {
+        padding: 50px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    /* Industrial Details Card */
+    .details-card {
+        background: white;
+        padding: 45px;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        border-top: 6px solid var(--grid-yellow);
+    }
+
+    .main-title {
+        font-size: 2.2rem; /* Big Font Scale */
+        font-weight: 800;
+        color: var(--grid-dark);
+        text-transform: uppercase;
+        letter-spacing: -1px;
+    }
+
+    /* Definition List Styling */
+    dt {
+        color: #6c757d;
+        font-size: 0.9rem; /* Increased from 0.8rem */
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+        margin-top: 20px;
+    }
+
+    dd {
+        font-size: 1.2rem; /* Increased from 1.1rem */
+        font-weight: 600;
+        color: var(--grid-dark);
+        border-bottom: 2px solid #f8f9fa;
+        padding-bottom: 8px;
+        margin-bottom: 0;
+    }
+
+    /* Preview Section */
+    .preview-section-title {
+        color: var(--grid-dark);
+        font-weight: 800;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 15px;
+    }
+
+    .preview-box {
+        background: #fdfdfd;
+        padding: 25px;
+        border-radius: 12px;
+        text-align: center;
+        border: 3px dashed #e9ecef;
+        transition: border-color 0.3s;
+    }
+
+        .preview-box:hover {
+            border-color: var(--grid-yellow);
+        }
+
+    .img-preview {
+        max-width: 100%;
+        height: auto;
+        border-radius: 10px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    }
+
+    /* Action Buttons */
+    .btn-edit-custom {
+        background-color: var(--grid-blue);
+        color: white;
+        font-weight: 700;
+        padding: 12px 35px;
+        border-radius: 10px;
+        border: none;
+        transition: 0.3s;
+    }
+
+        .btn-edit-custom:hover {
+            background-color: #0b5ed7;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+            color: white;
+        }
+
+    .btn-back {
+        font-weight: 600;
+        padding: 12px 25px;
+        border-radius: 10px;
+    }
+
+    .section-divider {
+        height: 2px;
+        background-color: #f0f0f0;
+        margin: 25px 0;
+    }
+</style>
+
+<div class="page-container">
+    <div class="container">
+        <div class="details-card">
+            <div class="row align-items-center">
+                <div class="col-md-7 border-end">
+                    <div class="mb-4">
+                        <h2 class="main-title mb-1">
+                            <i class="bi bi-info-circle-fill text-warning me-2"></i> ASSET DETAILS
+                        </h2>
+                        <p class="text-muted fs-5">Full specifications for the grid portal slider asset.</p>
+                    </div>
+                    
+                    <div class="section-divider"></div>
+
+                    <dl class="row">
+                        <dt class="col-sm-4">Display Title</dt>
+                        <dd class="col-sm-8 text-primary">@Html.DisplayFor(model => model.Title)</dd>
+
+                        <dt class="col-sm-4">System File Path</dt>
+                        <dd class="col-sm-8 text-muted small py-2">@Html.DisplayFor(model => model.FilePath)</dd>
+
+                        <dt class="col-sm-4">Grid Resolution</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-dark px-3 py-2">@Model.Width x @Model.Height PIXELS</span>
+                        </dd>
+
+                        <dt class="col-sm-4">Storage Footprint</dt>
+                        <dd class="col-sm-8 text-success">
+                            <i class="bi bi-hdd-fill me-1"></i> @(Model.Size / 1024) KB
+                        </dd>
+                    </dl>
+
+                    <div class="mt-5 pt-4 border-top">
+                        <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-edit-custom shadow-sm me-2">
+                            <i class="bi bi-pencil-square me-2"></i>MODIFY ASSET
+                        </a>
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-back shadow-sm px-4">
+                            <i class="bi bi-arrow-left me-2"></i>BACK TO REPOSITORY
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-5 ps-md-5 mt-4 mt-md-0">
+                    <div class="text-center">
+                        <p class="preview-section-title"><i class="bi bi-eye-fill me-2"></i>Visual Preview</p>
+                        <div class="preview-box">
+                            <img src="@Model.FilePath" alt="@Model.Title" class="img-preview" />
+                            <div class="mt-3 small text-muted font-monospace">
+                                LIVE_RENDER_SOURCE: @Model.Title.Replace(" ", "_").ToUpper()
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4 text-center text-muted small">
+            <i class="bi bi-shield-lock me-1"></i> Verified by Smart Grid Asset Manager
+        </div>
+    </div>
+</div>

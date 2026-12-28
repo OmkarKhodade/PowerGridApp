@@ -1,0 +1,139 @@
+@model IEnumerable<PowerGridApp.Components.Meter>
+@{
+    // Check if user is Staff (Admin or Meter Reader) or a Customer
+    bool isStaff = User.IsInRole("Admin") || User.IsInRole("MeterReader");
+    ViewData["Title"] = isStaff ? "Grid Asset Management" : "My Registered Meters";
+    Layout = isStaff ? "~/Views/Shared/_AdminLayout.cshtml" : "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-dark: #212529;
+        --grid-blue: #0d6efd;
+    }
+
+    .page-container { padding: 40px 20px; background-color: #f8f9fa; min-height: 85vh; }
+
+    .management-header {
+        background: linear-gradient(135deg, var(--grid-dark) 0%, #343a40 100%);
+        color: white; padding: 35px; border-radius: 16px;
+        border-bottom: 6px solid var(--grid-yellow);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15); margin-bottom: 40px;
+    }
+
+    .main-title { font-size: 2.2rem; font-weight: 800; text-transform: uppercase; letter-spacing: -1px; }
+
+    .btn-provision {
+        background-color: var(--grid-yellow) !important;
+        border: none; color: var(--grid-dark) !important;
+        font-weight: 800; padding: 15px 35px; border-radius: 10px;
+        text-transform: uppercase; transition: 0.3s;
+    }
+
+    .btn-provision:hover {
+        background-color: #e5ac00 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255, 193, 7, 0.3);
+    }
+
+    .table-card { background: white; border-radius: 16px; padding: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.05); overflow: hidden; }
+
+    .custom-table { margin-bottom: 0; font-size: 1.1rem; }
+    .custom-table thead th { background-color: var(--grid-dark); color: var(--grid-yellow); padding: 20px; font-weight: 700; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1.5px; border-bottom: 4px solid var(--grid-yellow); }
+    .custom-table tbody td { padding: 24px 20px; vertical-align: middle; border-bottom: 1px solid #f2f2f2; }
+
+    .meter-badge {
+        font-weight: 800; color: var(--grid-dark); background: #fff3cd;
+        padding: 8px 15px; border-radius: 6px; border: 1px solid rgba(255, 193, 7, 0.4);
+        font-family: 'Cascadia Code', monospace;
+    }
+
+    .action-link {
+        text-decoration: none; font-weight: 700; color: var(--grid-blue);
+        text-transform: uppercase; font-size: 0.85rem; transition: 0.2s;
+        padding: 10px 20px; border: 2px solid var(--grid-blue); border-radius: 8px;
+    }
+
+    .action-link:hover { background-color: var(--grid-blue); color: white !important; }
+</style>
+
+<div class="page-container">
+    <div class="container-fluid">
+        <div class="management-header d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="main-title mb-1">
+                    <i class="bi bi-hash text-warning me-2"></i>
+                    @ViewData["Title"]
+                </h1>
+                <p class="mb-0 text-white-50 fs-5">Certified registry of smart metering hardware nodes — April 2026 Audit.</p>
+            </div>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Create" class="btn btn-provision shadow-sm">
+                    <i class="bi bi-plus-lg me-2"></i> Deploy New Meter
+                </a>
+            }
+        </div>
+
+        <div class="table-card card">
+            <div class="table-responsive">
+                <table class="table custom-table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Serial Identifier</th>
+                            <th>Installation Date</th>
+                            @if (isStaff)
+                            {
+                                <th>Assigned Consumer</th>
+                            }
+                            <th class="text-end pe-5">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="meter-badge">
+                                        <i class="bi bi-cpu-fill me-2 text-warning"></i>@item.MeterNumber
+                                    </span>
+                                </td>
+                                <td class="text-muted fw-bold">
+                                    <i class="bi bi-calendar3 me-2"></i>@item.InstallationDate.ToString("dd MMM yyyy")
+                                </td>
+                                @if (isStaff)
+                                {
+                                    <td class="fw-bold text-dark">
+                                        <i class="bi bi-person-fill text-primary me-2"></i>@(item.Consumer?.Name ?? "GRID_NODE_PENDING")
+                                    </td>
+                                }
+                                <td class="text-end pe-4">
+                                    <div class="btn-group align-items-center">
+                                        <a asp-action="Details" asp-route-id="@item.MeterId" class="action-link">
+                                            <i class="bi bi-info-circle-fill me-1"></i>Details
+                                        </a>
+                                        
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@item.MeterId" class="ms-3 text-dark fs-5" title="Modify Asset">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@item.MeterId" class="ms-3 text-danger fs-5" title="Decommission" onclick="return confirm('Purge hardware node #@item.MeterNumber from registry?');">
+                                                <i class="bi bi-trash3-fill"></i>
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-4 text-center text-muted small fw-bold">
+            <i class="bi bi-shield-lock me-1"></i> HARDWARE INTEGRITY VERIFIED — CHENNAI DATA HUB SECURE PROTOCOL
+        </div>
+    </div>
+</div>

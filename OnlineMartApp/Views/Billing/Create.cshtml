@@ -1,0 +1,220 @@
+﻿@model PowerGridApp.Components.Bill
+
+@{
+    ViewData["Title"] = "Initialize Grid Invoice";
+    // Dynamic Layout: Billing Officers and Admins both use the management view
+    Layout = (User.IsInRole("Admin") || User.IsInRole("BillingOfficer"))
+             ? "~/Views/Shared/_AdminLayout.cshtml"
+             : "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-dark: #212529;
+        --grid-green: #198754;
+    }
+
+    .page-container {
+        padding: 50px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    .bill-form-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 15px 50px rgba(0,0,0,0.08);
+        border: none;
+        overflow: hidden;
+        border-top: 10px solid var(--grid-yellow);
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .card-header-industrial {
+        background: var(--grid-dark);
+        color: white;
+        padding: 35px 45px;
+        border-bottom: 2px solid #333;
+    }
+
+    .main-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: -1px;
+    }
+
+    .form-label {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--grid-dark);
+        margin-bottom: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-control, .form-select {
+        padding: 15px;
+        font-size: 1.1rem;
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--grid-yellow);
+            box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.1);
+        }
+
+    .rate-alert {
+        background-color: #fffdf5;
+        border-left: 6px solid var(--grid-yellow);
+        padding: 25px;
+        border-radius: 0 12px 12px 0;
+        font-size: 1.1rem;
+        color: #664d03;
+    }
+
+    .calculation-preview {
+        background-color: #f8fafc;
+        border: 2px dashed #cbd5e1;
+        padding: 20px;
+        border-radius: 12px;
+        margin-top: 20px;
+    }
+
+    .btn-submit {
+        background-color: var(--grid-dark) !important;
+        color: var(--grid-yellow) !important;
+        font-weight: 800;
+        padding: 18px 50px;
+        border-radius: 12px;
+        text-transform: uppercase;
+        border: none;
+    }
+
+        .btn-submit:hover {
+            background-color: #000 !important;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+    .fetching-state {
+        background-color: #fff8e1 !important;
+        border-color: var(--grid-yellow) !important;
+    }
+</style>
+
+<div class="page-container">
+    <div class="bill-form-card">
+        <div class="card-header-industrial">
+            <h1 class="main-title">
+                <i class="bi bi-lightning-charge-fill text-warning me-3"></i>GENERATE UTILITY BILL
+            </h1>
+        </div>
+        
+        <div class="card-body p-5">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                
+                <div class="mb-5">
+                    <label asp-for="ConsumerId" class="form-label">
+                        <span class="badge bg-warning text-dark me-2">STEP 1</span> Target Consumer Account
+                    </label>
+                    <select asp-for="ConsumerId" id="consumerSelect" asp-items="ViewBag.ConsumerId" class="form-select shadow-sm">
+                        <option value="">-- Search Grid Consumer Registry --</option>
+                    </select>
+                    <span asp-validation-for="ConsumerId" class="text-danger small fw-bold"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="BillingDate" class="form-label">Billing Cycle Date</label>
+                        <input asp-for="BillingDate" class="form-control shadow-sm" type="date" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="UnitsConsumed" class="form-label">Meter Reading (kWh)</label>
+                        <div class="input-group shadow-sm">
+                            <input asp-for="UnitsConsumed" id="unitsInput" class="form-control bg-light fw-bold" placeholder="0.00" />
+                            <span class="input-group-text bg-dark text-white border-0 px-3">
+                                <i class="bi bi-speedometer2"></i>
+                            </span>
+                        </div>
+                        <div id="loadingSpinner" class="form-text text-primary d-none mt-2 fw-bold">
+                            <span class="spinner-border spinner-border-sm me-1"></span> SYNCHRONIZING TELEMETRY...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="calculation-preview">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold text-muted uppercase">Live Estimate:</span>
+                        <span id="amountPreview" class="fs-4 fw-black text-dark">₹ 0.00</span>
+                    </div>
+                </div>
+
+                <div class="rate-alert shadow-sm mt-4">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-info-circle-fill fs-3 me-3 text-warning"></i>
+                        <div>
+                            <strong>Tariff Policy:</strong> Standard grid rate applied:
+                            <span class="badge bg-dark text-warning">₹ 0.15 / kWh</span>.
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-5" />
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary fw-bold px-4 py-3 rounded-3">
+                        <i class="bi bi-arrow-left me-2"></i>ABORT
+                    </a>
+                    <button type="submit" class="btn btn-submit shadow-lg">
+                        AUTHORIZE & ISSUE INVOICE
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        $(document).ready(function() {
+            const gridRate = 0.15;
+
+            function updateAmount() {
+                const units = parseFloat($('#unitsInput').val()) || 0;
+                const total = (units * gridRate).toFixed(2);
+                $('#amountPreview').text('₹ ' + total);
+            }
+
+            $('#consumerSelect').change(function() {
+                const consumerId = $(this).val();
+                const $unitsInput = $('#unitsInput');
+                const $spinner = $('#loadingSpinner');
+
+                if (consumerId) {
+                    $spinner.removeClass('d-none');
+                    $unitsInput.addClass('fetching-state');
+
+                    $.getJSON('/Billing/GetLatestReading', { consumerId: consumerId }, function(data) {
+                        $unitsInput.val(data);
+                        $spinner.addClass('d-none');
+                        $unitsInput.removeClass('fetching-state');
+                        updateAmount(); // Trigger amount update after fetch
+                    });
+                }
+            });
+
+            // Allow manual correction and update total amount live
+            $('#unitsInput').on('input', function() {
+                updateAmount();
+            });
+        });
+    </script>
+}

@@ -1,0 +1,234 @@
+﻿@using PowerGridApp.Components.ViewModels
+@model RegisterViewModel
+
+@{
+    ViewData["Title"] = "Establish Consumer Node";
+    Layout = "~/Views/Shared/_AccountLayout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-dark: #212529;
+        --grid-green: #198754;
+    }
+
+    .page-container {
+        padding: 40px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    .page-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--grid-dark);
+        text-transform: uppercase;
+        letter-spacing: -1px;
+        border-left: 10px solid var(--grid-yellow);
+        padding-left: 20px;
+        margin-bottom: 35px;
+    }
+
+    .form-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 15px 50px rgba(0,0,0,0.08);
+        border: none;
+        overflow: hidden;
+        border-top: 10px solid var(--grid-yellow);
+    }
+
+    .card-header-custom {
+        background: var(--grid-dark);
+        color: white;
+        padding: 30px;
+        border-bottom: 2px solid #333;
+    }
+
+    .section-label {
+        color: var(--grid-green);
+        font-weight: 800;
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        display: block;
+        margin-bottom: 25px;
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 10px;
+    }
+
+    .form-label {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--grid-dark);
+        margin-bottom: 10px;
+    }
+
+    .form-control {
+        padding: 12px 15px;
+        font-size: 1.1rem;
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        transition: 0.3s;
+    }
+
+        .form-control:focus {
+            border-color: var(--grid-yellow);
+            box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.1);
+        }
+
+    .btn-register {
+        background-color: var(--grid-dark) !important;
+        color: var(--grid-yellow) !important;
+        font-weight: 800;
+        padding: 15px 40px;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        transition: 0.3s;
+        border: none;
+        text-transform: uppercase;
+    }
+
+        .btn-register:hover {
+            background-color: #000 !important;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+    .divider-col {
+        border-right: 2px solid #f8f9fa;
+    }
+
+    @@media (max-width: 768px) {
+        .divider-col {
+            border-right: none;
+            border-bottom: 2px solid #f8f9fa;
+            margin-bottom: 20px;
+        }
+    }
+</style>
+
+<div class="page-container">
+    <div class="container">
+        <h2 class="page-title">Establish Consumer Node</h2>
+
+        <div class="form-card card">
+            <div class="card-header-custom d-flex align-items-center">
+                <i class="bi bi-shield-lock-fill fs-2 text-warning me-3"></i>
+                <h4 class="mb-0 fw-bold uppercase letter-spacing-1">Consumer Self-Provisioning Terminal</h4>
+            </div>
+            
+            <div class="card-body p-5">
+                <form asp-action="Register" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-4 fw-bold"></div>
+
+                    <div class="row">
+                        @* Left Column: Identity & Security *@
+                        <div class="col-md-6 mb-4 divider-col pe-md-5">
+                            <span class="section-label"><i class="bi bi-person-badge me-2"></i>Account Identification</span>
+                            
+                            <div class="mb-4">
+                                <label asp-for="Name" class="form-label">Legal Full Name</label>
+                                <input asp-for="Name" class="form-control" placeholder="e.g. Sanket Jadhav" />
+                                <span asp-validation-for="Name" class="text-danger small fw-bold"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="Email" class="form-label">System Identity (Email)</label>
+                                <input asp-for="Email" class="form-control" placeholder="sanket@gmail.com" />
+                                <span asp-validation-for="Email" class="text-danger small fw-bold"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="PhoneNo" class="form-label">Contact Number (Mobile)</label>
+                                <input asp-for="PhoneNo" class="form-control" placeholder="10-digit mobile" />
+                                <span asp-validation-for="PhoneNo" class="text-danger small fw-bold"></span>
+                            </div>
+
+                            <span class="section-label mt-5"><i class="bi bi-key-fill me-2"></i>Security Keys</span>
+
+                            <div class="mb-4">
+                                <label asp-for="Password" class="form-label">Create Access Key</label>
+                                <input asp-for="Password" class="form-control" type="password" placeholder="••••••••" />
+                                <span asp-validation-for="Password" class="text-danger small fw-bold"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="ConfirmPassword" class="form-label">Verify Access Key</label>
+                                <input asp-for="ConfirmPassword" class="form-control" type="password" placeholder="••••••••" />
+                                <span asp-validation-for="ConfirmPassword" class="text-danger small fw-bold"></span>
+                            </div>
+                        </div>
+
+                        @* Right Column: Physical Location (From Create.cshtml) *@
+                        <div class="col-md-6 mb-4 ps-md-5">
+                            <span class="section-label"><i class="bi bi-geo-alt me-2"></i>Service Point Address</span>
+                            
+                            <div class="row">
+                                <div class="col-md-4 mb-4">
+                                    <label asp-for="HouseNo" class="form-label">House #</label>
+                                    <input asp-for="HouseNo" class="form-control" placeholder="101" />
+                                    <span asp-validation-for="HouseNo" class="text-danger small fw-bold"></span>
+                                </div>
+                                <div class="col-md-8 mb-4">
+                                    <label asp-for="AddressLine1" class="form-label">Street / Colony</label>
+                                    <input asp-for="AddressLine1" class="form-control" placeholder="Ganesh Nagar, Bopkhel" />
+                                    <span asp-validation-for="AddressLine1" class="text-danger small fw-bold"></span>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="District" class="form-label">Administrative District</label>
+                                <input asp-for="District" class="form-control" placeholder="e.g. Pune" />
+                                <span asp-validation-for="District" class="text-danger small fw-bold"></span>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <label asp-for="State" class="form-label">State</label>
+                                    <input asp-for="State" class="form-control" placeholder="e.g. Maharashtra" />
+                                    <span asp-validation-for="State" class="text-danger small fw-bold"></span>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label asp-for="Country" class="form-label">Country</label>
+                                    <input asp-for="Country" class="form-control read-only" value="India" readonly />
+                                    <span asp-validation-for="Country" class="text-danger small fw-bold"></span>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="PostalCode" class="form-label">Postal Index Code (Pincode)</label>
+                                <input asp-for="PostalCode" class="form-control" placeholder="411031" />
+                                <span asp-validation-for="PostalCode" class="text-danger small fw-bold"></span>
+                            </div>
+
+                            <div class="alert alert-info mt-5 border-start border-5 border-info">
+                                <i class="bi bi-info-circle-fill me-2"></i>
+                                <strong>Notice:</strong> All address information provided will be used for official grid billing and hardware deployment.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-top d-flex justify-content-between align-items-center">
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-cancel">
+                            <i class="bi bi-arrow-left me-2"></i>Abort
+                        </a>
+                        <button type="submit" class="btn btn-register shadow-lg">
+                            <i class="bi bi-shield-check-fill me-2"></i>Initialize Grid Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="mt-4 text-center text-muted small fw-bold">
+            <i class="bi bi-shield-lock-fill me-1"></i> SECURE GATEWAY — CHENNAI HUB NODE — 2026
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

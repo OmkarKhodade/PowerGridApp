@@ -1,0 +1,258 @@
+﻿@model PowerGridApp.Components.Bill
+
+@{
+    ViewData["Title"] = "Official Grid Invoice";
+    // Ensures the correct navigation context is maintained
+    Layout = User.IsInRole("Admin") || User.IsInRole("BillingOfficer") 
+             ? "~/Views/Shared/_AdminLayout.cshtml" 
+             : "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-dark: #212529;
+        --grid-green: #198754;
+    }
+
+    .invoice-wrapper {
+        padding: 60px 0;
+        background-color: #f8f9fa;
+        min-height: 90vh;
+    }
+
+    .invoice-card {
+        background: white;
+        border-radius: 0;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+        border: none;
+        border-top: 12px solid var(--grid-yellow);
+        max-width: 1000px;
+        margin: 0 auto;
+        position: relative;
+    }
+
+    /* Status Watermark for Paid Bills */
+    .paid-stamp {
+        position: absolute;
+        top: 120px;
+        right: 50px;
+        border: 5px solid #198754;
+        color: #198754;
+        padding: 10px 20px;
+        font-size: 2rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        transform: rotate(-15deg);
+        opacity: 0.2;
+        border-radius: 10px;
+        pointer-events: none;
+    }
+
+    .invoice-header {
+        background-color: var(--grid-dark);
+        padding: 50px;
+        color: white;
+    }
+
+    .main-title {
+        font-size: 2.2rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin: 0;
+    }
+
+    .invoice-id-tag {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--grid-yellow);
+        background: rgba(255, 255, 255, 0.1);
+        padding: 8px 20px;
+        border-radius: 4px;
+        letter-spacing: 1px;
+    }
+
+    .section-label {
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: #adb5bd;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 15px;
+        display: block;
+    }
+
+    .info-text {
+        font-size: 1.1rem;
+        line-height: 1.6;
+        color: var(--grid-dark);
+    }
+
+    .table-industrial {
+        margin: 40px 0;
+        font-size: 1.1rem;
+    }
+
+    .table-industrial thead th {
+        background-color: #f8f9fa;
+        color: var(--grid-dark);
+        font-weight: 800;
+        text-transform: uppercase;
+        padding: 20px;
+        border-bottom: 3px solid var(--grid-dark);
+    }
+
+    .table-industrial tbody td {
+        padding: 25px 20px;
+        border-bottom: 1px solid #eee;
+        vertical-align: middle;
+    }
+
+    .total-box {
+        background-color: var(--grid-dark);
+        color: white;
+        padding: 40px;
+        text-align: right;
+        border-left: 8px solid var(--grid-green);
+    }
+
+    .total-amount {
+        font-size: 3rem;
+        font-weight: 900;
+        color: var(--grid-yellow);
+        line-height: 1;
+        margin-top: 10px;
+    }
+
+    .btn-print {
+        background-color: var(--grid-dark);
+        color: white;
+        font-weight: 800;
+        padding: 15px 40px;
+        border-radius: 10px;
+        text-transform: uppercase;
+        transition: 0.3s;
+        border: none;
+    }
+
+    .btn-print:hover {
+        background-color: #000;
+        color: var(--grid-yellow);
+        transform: translateY(-2px);
+    }
+
+    @@media print {
+        .d-print-none, .invoice-wrapper { padding: 0 !important; background: white !important; }
+        .invoice-card { box-shadow: none !important; border-top: 15px solid var(--grid-yellow) !important; width: 100% !important; max-width: 100% !important;}
+        .invoice-header { background-color: var(--grid-dark) !important; -webkit-print-color-adjust: exact; }
+        .total-box { background-color: var(--grid-dark) !important; -webkit-print-color-adjust: exact; }
+        body { background: white; }
+    }
+</style>
+
+<div class="invoice-wrapper">
+    <div class="container">
+        <div class="invoice-card">
+            @if (Model.PaymentStatus == PowerGridApp.Components.PaymentStatus.PAID)
+            {
+                <div class="paid-stamp">Verified Paid</div>
+            }
+
+            <div class="invoice-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="main-title">SMART GRID AUTHORITY</h1>
+                    <p class="mb-0 text-white-50 font-monospace">OFFICIAL CONSUMPTION INVOICE</p>
+                </div>
+                <div class="invoice-id-tag">
+                    REF: #GRD-@Model.BillId
+                </div>
+            </div>
+
+            <div class="card-body p-5">
+                <div class="row mb-5">
+                    <div class="col-6">
+                        <span class="section-label">Consumer Registry:</span>
+                        <div class="info-text">
+                            <h3 class="fw-bold text-uppercase mb-1">@Model.Consumer?.Name</h3>
+                            <p class="mb-0">
+                                Asset Location: @Model.Consumer?.HouseNo, @Model.Consumer?.AddressLine1<br />
+                                Region: @Model.Consumer?.District, @Model.Consumer?.PostalCode<br />
+                                <strong>Node Link:</strong> @Model.Consumer?.EmailAddress
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-6 text-end">
+                        <span class="section-label">Account Statement:</span>
+                        <div class="info-text">
+                            <h4 class="fw-bold">@Model.BillingDate.ToString("MMMM yyyy") Cycle</h4>
+                            <p class="mb-0">
+                                <strong>Issue Date:</strong> @Model.BillingDate.ToString("dd MMM yyyy")<br />
+                                <strong>System Status:</strong> VERIFIED ARCHIVE
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-industrial">
+                        <thead>
+                            <tr>
+                                <th style="width: 50%">Operational Description</th>
+                                <th class="text-center">Usage Metrics</th>
+                                <th class="text-end">Grid Rate</th>
+                                <th class="text-end">Line Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">Residential Grid Consumption</div>
+                                    <small class="text-muted text-uppercase">Standard Load Distribution Tariff</small>
+                                </td>
+                                <td class="text-center fw-bold">@Model.UnitsConsumed <small>kWh</small></td>
+                                <td class="text-end">₹ 0.15</td>
+                                <td class="text-end fw-bold">₹ @Model.TotalAmount</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="row justify-content-end mt-4">
+                    <div class="col-md-5">
+                        <div class="total-box shadow-lg">
+                            <span class="section-label text-white-50 mb-0">TOTAL OUTSTANDING LIABILITY</span>
+                            <div class="total-amount">₹ @Model.TotalAmount</div>
+                            <div class="mt-2 text-white-50 small font-monospace">
+                                PAYABLE_IN_INR_ONLY
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5 pt-5 border-top d-print-none">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <button onclick="window.print()" class="btn btn-print shadow-sm me-3">
+                                <i class="bi bi-printer-fill me-2 text-warning"></i>EXECUTE PRINT
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-dark fw-bold px-4 py-3 rounded-3" style="text-transform: uppercase; font-size: 0.85rem;">
+                                Back to Repository
+                            </a>
+                        </div>
+                        <div class="text-end">
+                            <p class="text-muted small mb-0">
+                                <i class="bi bi-shield-lock me-1"></i> Digitally Signed Grid Document<br />
+                                Chennai Hub Node — April 2026
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4 text-center text-muted small d-print-none">
+            This is a system-generated document and does not require a physical signature for validity.
+        </div>
+    </div>
+</div>

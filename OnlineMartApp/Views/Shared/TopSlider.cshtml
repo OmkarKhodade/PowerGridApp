@@ -1,0 +1,45 @@
+﻿@using PowerGridApp.Dal
+@inject PowerGridIdtyDbContext context;
+
+<style>
+    .carousel-item { height: 550px; background-color: #000; }
+    .carousel-item img {
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.7;
+    }
+    .carousel-caption {
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(5px);
+        padding: 30px;
+        border-left: 8px solid #ffc107;
+        text-align: left;
+        bottom: 20%;
+        max-width: 650px;
+    }
+    .carousel-caption h5 { font-size: 2.5rem; font-weight: 900; color: #ffc107; }
+</style>
+
+<div id="gridSlider" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-inner">
+        @{
+            var sliders = context.sliders.ToList();
+            for (int i = 0; i < sliders.Count; i++)
+            {
+                <div class="carousel-item @(i == 0 ? "active" : "")">
+                    <img src="@sliders[i].FilePath" class="d-block w-100" alt="@sliders[i].Title">
+                    <div class="carousel-caption d-none d-md-block">
+                        <h5>@sliders[i].Title</h5>
+                        <p class="text-uppercase fw-bold letter-spacing-1">Smart Grid Infrastructure 2026</p>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#gridSlider" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#gridSlider" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>

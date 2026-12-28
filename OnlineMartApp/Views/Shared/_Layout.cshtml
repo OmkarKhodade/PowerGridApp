@@ -1,0 +1,209 @@
+﻿@using Microsoft.AspNetCore.Identity;
+@using PowerGridApp.Components
+@inject SignInManager<Users> signInManager;
+@inject UserManager<Users> userManager;
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Smart Grid Authority</title>
+    
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <style>
+            :root {
+                --grid-yellow: #ffc107;
+                --grid-green: #198754;
+                --grid-dark: #212529;
+                --grid-header-height: 85px;
+            }
+
+            body {
+                background-color: #f0f2f5;
+                font-size: 1.1rem;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                color: var(--grid-dark);
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .navbar {
+                background-color: var(--grid-dark) !important;
+                border-bottom: 5px solid var(--grid-yellow);
+                box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+                min-height: var(--grid-header-height);
+                padding: 0.5rem 2rem;
+            }
+
+            .navbar-brand {
+                font-size: 1.6rem;
+                font-weight: 900;
+                color: var(--grid-yellow) !important;
+                letter-spacing: 1.5px;
+                text-transform: uppercase;
+            }
+
+            .nav-link {
+                color: #ffffff !important;
+                font-weight: 600;
+                font-size: 1.05rem;
+                transition: all 0.3s ease;
+                margin: 0 8px;
+                padding: 10px 15px !important;
+                border-radius: 8px;
+                text-transform: uppercase;
+            }
+
+                .nav-link:hover {
+                    color: var(--grid-yellow) !important;
+                    background-color: rgba(255, 193, 7, 0.1);
+                    transform: translateY(-2px);
+                }
+
+            .btn-logout {
+                background: none;
+                border: 2px solid #dc3545;
+                color: #dc3545 !important;
+                font-weight: 700;
+                border-radius: 10px;
+                padding: 8px 25px !important;
+                text-transform: uppercase;
+                transition: 0.3s;
+            }
+
+                .btn-logout:hover {
+                    background-color: #dc3545;
+                    color: white !important;
+                }
+
+            .main-container {
+                background: white;
+                border-radius: 20px;
+                padding: 45px;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.06);
+                margin-top: 40px;
+                margin-bottom: 60px;
+                border-left: 10px solid var(--grid-yellow); /* Enhanced accent */
+            }
+
+            footer {
+                background: var(--grid-dark);
+                color: #adb5bd;
+                padding: 40px 0;
+                margin-top: auto;
+                border-top: 5px solid var(--grid-yellow);
+            }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-lightning-charge-fill me-2"></i> SMART GRID
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarContent">
+                    <ul class="navbar-nav me-auto">
+                        @if (User.Identity?.IsAuthenticated ?? false)
+                        {
+                            @* 1. DASHBOARD REDIRECTOR *@
+                            <li class="nav-item">
+                                <a class="nav-link text-warning fw-bold" asp-controller="@(User.IsInRole("Admin") ? "Admin" : "Customer")" asp-action="Index">
+                                    <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                                </a>
+                            </li>
+
+                            @* 2. STAFF MODULES *@
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="UserManager" asp-action="Index">Security</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="Consumer" asp-action="Index">Registry</a></li>
+                            }
+
+                            @if (User.IsInRole("Admin") || User.IsInRole("MeterReader"))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Meter" asp-action="Index">Meters</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="Reading" asp-action="Index">Readings</a></li>
+                            }
+
+                            @if (User.IsInRole("Admin") || User.IsInRole("BillingOfficer"))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Billing" asp-action="Index">Billing</a></li>
+                            }
+
+                            @if (User.IsInRole("Admin") || User.IsInRole("ServiceEngineer"))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Outage" asp-action="Index">Outages</a></li>
+                            }
+
+                            @* 3. CUSTOMER MODULES *@
+                            @if (User.IsInRole("Customer"))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Billing" asp-action="Index">Bills</a></li>
+                                <li class="nav-item"><a class="nav-link text-danger" asp-controller="Outage" asp-action="Create">Report Outage</a></li>
+                            }
+                            
+                            <li class="nav-item"><a class="nav-link" asp-controller="Report" asp-action="Index">Analytics</a></li>
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav ms-auto align-items-center">
+                        @if (User.Identity?.IsAuthenticated ?? false)
+                        {
+                            <li class="nav-item me-3">
+                                <span class="badge bg-warning text-dark px-3 py-2 fw-bold shadow-sm">
+                                    <i class="bi bi-person-badge-fill me-1"></i> @User.Identity?.Name
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn-logout">Logout</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link btn btn-outline-warning me-2" asp-controller="Account" asp-action="Login">Login</a></li>
+                            <li class="nav-item"><a class="nav-link btn btn-warning text-dark fw-bold" asp-controller="Account" asp-action="Register">Register</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index")
+    {
+        @await Html.PartialAsync("TopSlider")
+    }
+
+    <div class="container">
+        <div class="main-container shadow-sm">
+            <main role="main">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <footer class="text-center">
+        <div class="container">
+            <p class="footer-brand mb-1">Smart Power Grid System &copy; 2026</p>
+            <p class="mb-0 text-white-50 small">Reliability & Efficiency in Utility Monitoring</p>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

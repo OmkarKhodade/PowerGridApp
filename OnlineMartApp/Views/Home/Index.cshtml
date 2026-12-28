@@ -1,0 +1,167 @@
+﻿@{
+    ViewData["Title"] = "Grid Control Center";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-green: #198754;
+        --grid-dark: #212529;
+    }
+
+    .page-wrapper {
+        padding-bottom: 80px;
+    }
+
+    /* Large Industrial Hero Section */
+    .hero-section {
+        background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+        padding: 120px 40px; /* Massive Padding */
+        border-radius: 30px;
+        color: white;
+        margin-top: 40px;
+        border-bottom: 8px solid var(--grid-yellow); /* Thick Industry Accent */
+        box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::before {
+        content: "";
+        position: absolute;
+        top: 0; right: 0;
+        width: 300px; height: 300px;
+        background: radial-gradient(circle, rgba(255, 193, 7, 0.1) 0%, transparent 70%);
+    }
+
+    .display-title {
+        font-size: 4rem; /* Big Title Scale */
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: -2px;
+        line-height: 1;
+    }
+
+    .hero-lead {
+        font-size: 1.4rem; /* Big Lead Font */
+        font-weight: 500;
+        color: #adb5bd;
+        max-width: 800px;
+        margin: 30px auto;
+        line-height: 1.6;
+    }
+
+    /* Large Feature Cards */
+    .feature-card {
+        background: white;
+        border: none;
+        border-radius: 20px;
+        padding: 50px 30px; /* Big Card Padding */
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border-top: 6px solid transparent;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-15px);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+        border-top: 6px solid var(--grid-yellow);
+    }
+
+    .icon-box {
+        width: 80px; /* Scaled Icon Box */
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 20px;
+        margin: 0 auto 30px;
+        font-size: 2rem;
+    }
+
+    .card-title-industrial {
+        font-size: 1.5rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--grid-dark);
+        margin-bottom: 15px;
+    }
+
+    .card-text-industrial {
+        font-size: 1.1rem; /* Consistent 1.1rem body */
+        color: #6c757d;
+        line-height: 1.6;
+    }
+
+    .bg-energy-yellow { background-color: var(--grid-yellow); color: #000; }
+    .bg-eco-green { background-color: var(--grid-green); color: #fff; }
+    .text-energy { color: var(--grid-yellow); }
+
+    .btn-hero {
+        padding: 18px 45px;
+        font-size: 1.2rem;
+        font-weight: 800;
+        border-radius: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+</style>
+
+<div class="container page-wrapper">
+    <div class="hero-section text-center">
+        <div class="mb-3">
+            <span class="badge bg-energy-yellow text-dark px-3 py-2 fw-bold uppercase">System Active v2.0</span>
+        </div>
+        <h1 class="display-title">SMART <span class="text-energy">POWER GRID</span></h1>
+        <p class="hero-lead">
+            The next generation of utility management. Real-time consumption monitoring, 
+            automated administrative workflows, and secure grid compliance protocols.
+        </p>
+        <div class="d-grid gap-3 d-sm-flex justify-content-sm-center mt-4">
+            <a asp-controller="Account" asp-action="Login" class="btn btn-warning btn-hero shadow-lg">
+                <i class="bi bi-shield-lock-fill me-2"></i>Access Portal
+            </a>
+            <a asp-controller="Home" asp-action="Privacy" class="btn btn-outline-light btn-hero">
+                Security Policy
+            </a>
+        </div>
+    </div>
+
+    <div class="row mt-5 g-5 text-center">
+        <div class="col-md-4">
+            <div class="card h-100 feature-card">
+                <div class="icon-box bg-energy-yellow shadow-sm">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                </div>
+                <h5 class="card-title-industrial">Grid Monitoring</h5>
+                <p class="card-text-industrial">
+                    Advanced tracking of regional electricity distribution and real-time digital meter synchronization.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 feature-card border-top border-success border-4">
+                <div class="icon-box bg-eco-green shadow-sm">
+                    <i class="bi bi-receipt-cutoff"></i>
+                </div>
+                <h5 class="card-title-industrial">Automated Billing</h5>
+                <p class="card-text-industrial">
+                    End-to-end automated invoice generation and secure transaction processing for grid consumers.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 feature-card">
+                <div class="icon-box bg-dark text-white shadow-sm">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h5 class="card-title-industrial">Grid Compliance</h5>
+                <p class="card-text-industrial">
+                    In-depth analytical logs and automated regulatory reporting to ensure operational integrity.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

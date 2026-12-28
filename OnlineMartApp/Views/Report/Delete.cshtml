@@ -1,0 +1,163 @@
+@model PowerGridApp.Components.ComplianceReport
+@{
+    ViewData["Title"] = "Delete Compliance Report";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-dark: #212529;
+        --grid-danger: #dc3545;
+    }
+
+    .page-container {
+        padding: 50px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    /* Large Industrial Warning Container */
+    .delete-card {
+        max-width: 850px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 15px 45px rgba(0,0,0,0.12);
+        border-top: 8px solid var(--grid-danger); /* Red accent for deletion */
+    }
+
+    .delete-header {
+        background-color: #fff8f8;
+        padding: 40px;
+        text-align: center;
+        border-bottom: 2px solid #fee2e2;
+    }
+
+    .main-warning-title {
+        font-size: 2.2rem; /* Consistent Big Font Scale */
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: -1px;
+        color: var(--grid-danger);
+    }
+
+    .delete-body {
+        padding: 45px;
+    }
+
+    /* Detail Styling - Big Font */
+    .report-date-heading {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--grid-dark);
+        margin-bottom: 25px;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 10px;
+        display: inline-block;
+    }
+
+    dt {
+        color: #6c757d;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+        margin-top: 15px;
+    }
+
+    dd {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--grid-dark);
+        margin-bottom: 15px;
+    }
+
+    /* Action Buttons - Large Scale */
+    .btn-delete-confirm {
+        background-color: var(--grid-danger);
+        color: white;
+        font-weight: 800;
+        padding: 15px 40px;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        border: none;
+        transition: 0.3s;
+        text-transform: uppercase;
+    }
+
+        .btn-delete-confirm:hover {
+            background-color: #bb2d3b;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(220, 53, 69, 0.3);
+            color: white;
+        }
+
+    .btn-cancel-custom {
+        background-color: #6c757d;
+        color: white;
+        font-weight: 700;
+        padding: 15px 40px;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+    
+        .btn-cancel-custom:hover {
+            background-color: #5a6268;
+            color: white;
+        }
+</style>
+
+<div class="page-container">
+    <div class="delete-card">
+        <div class="delete-header">
+            <div class="mb-3">
+                <i class="bi bi-shield-slash-fill text-danger" style="font-size: 4rem;"></i>
+            </div>
+            <h2 class="main-warning-title mb-2">Confirm Report Deletion</h2>
+            <p class="text-muted fs-5 mb-0">Are you sure you want to purge this compliance record from the grid logs?</p>
+        </div>
+
+        <div class="delete-body">
+            <div class="text-center mb-4">
+                <h4 class="report-date-heading">
+                    <i class="bi bi-calendar3 me-2 text-warning"></i>REPORT: @Model.ReportDate.ToShortDateString()
+                </h4>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-md-8 bg-light rounded-4 p-4 border">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">Consumption Metric</dt>
+                        <dd class="col-sm-7 text-danger">@Model.TotalUnitsConsumed kWh</dd>
+
+                        <dt class="col-sm-5">Report Identifier</dt>
+                        <dd class="col-sm-7 small text-muted font-monospace">REF_ID: @Model.ReportId</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-top text-center">
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="ReportId" />
+                    
+                    <a asp-action="Index" class="btn btn-cancel-custom shadow-sm">
+                        <i class="bi bi-arrow-left me-2"></i>Abort Deletion
+                    </a>
+                    
+                    <button type="submit" class="btn btn-delete-confirm ms-3 shadow-sm">
+                        <i class="bi bi-trash3-fill me-2"></i>Purge Record
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4 text-center text-muted small">
+        <i class="bi bi-lock-fill me-1"></i> Authorized Administrative Audit Access Only
+    </div>
+</div>

@@ -1,0 +1,151 @@
+@model PowerGridApp.Components.Outage
+@using PowerGridApp.Components
+
+@{
+    ViewData["Title"] = "Update Outage Incident";
+    // Ensures Service Engineers and Admins stay in the management layout
+    Layout = (User.IsInRole("Admin") || User.IsInRole("ServiceEngineer"))
+             ? "~/Views/Shared/_AdminLayout.cshtml"
+             : "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-green: #198754;
+        --grid-dark: #212529;
+    }
+
+    .page-container {
+        padding: 50px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    .form-container {
+        background: white;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        border-top: 6px solid var(--grid-yellow);
+        max-width: 750px;
+        margin: 0 auto;
+    }
+
+    .main-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--grid-dark);
+        text-transform: uppercase;
+        letter-spacing: -1px;
+        border-left: 8px solid var(--grid-yellow);
+        padding-left: 20px;
+        margin-bottom: 35px;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: var(--grid-dark);
+        font-size: 1.1rem;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-control, .form-select {
+        padding: 12px 15px;
+        font-size: 1.1rem;
+        border-radius: 8px;
+        border: 2px solid #e9ecef;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--grid-yellow);
+            box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.1);
+        }
+
+    .btn-save {
+        background-color: var(--grid-green) !important;
+        border: none;
+        color: white;
+        font-weight: 700;
+        padding: 15px 40px;
+        border-radius: 10px;
+        text-transform: uppercase;
+    }
+
+        .btn-save:hover {
+            background-color: #146c43 !important;
+            transform: translateY(-2px);
+        }
+
+    .status-highlight {
+        border-left: 6px solid var(--grid-yellow) !important;
+        background-color: #fffdf5;
+        font-weight: 700;
+    }
+</style>
+
+<div class="page-container">
+    <div class="container">
+        <h2 class="main-title">Update Incident Log: #@Model.OutageId</h2>
+        
+        <div class="form-container shadow-sm">
+            <form asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="OutageId" />
+                
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-4 fw-bold"></div>
+
+                <div class="mb-4">
+                    <label asp-for="ConsumerId" class="form-label">Impacted Node Account</label>
+                    <select asp-for="ConsumerId" asp-items="ViewBag.ConsumerId" class="form-select shadow-sm bg-light"></select>
+                    <span asp-validation-for="ConsumerId" class="text-danger small fw-bold"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="OutageDate" class="form-label">Incident Start</label>
+                        @* Use datetime-local for precision matching the Create view *@
+                        <input asp-for="OutageDate" class="form-control shadow-sm" type="datetime-local"
+                               value="@Model.OutageDate.ToString("yyyy-MM-ddTHH:mm")" />
+                        <span asp-validation-for="OutageDate" class="text-danger small fw-bold"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="RestorationDate" class="form-label">Resolution Plan</label>
+                        <input asp-for="RestorationDate" class="form-control shadow-sm" type="datetime-local"
+                               value="@(Model.RestorationDate?.ToString("yyyy-MM-ddTHH:mm") ?? DateTime.Now.ToString("yyyy-MM-ddTHH:mm"))" />
+                        <span asp-validation-for="RestorationDate" class="text-danger small fw-bold"></span>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <label asp-for="Status" class="form-label">Grid Protocol Status</label>
+                    <select asp-for="Status" class="form-select status-highlight shadow-sm"
+                            asp-items="Html.GetEnumSelectList<OutageStatus>()"></select>
+                    <span asp-validation-for="Status" class="text-danger small fw-bold"></span>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-secondary px-4 py-3 rounded-3 fw-bold">
+                        <i class="bi bi-arrow-left me-2"></i>ABORT
+                    </a>
+                    <button type="submit" class="btn btn-save shadow-lg">
+                        <i class="bi bi-shield-check me-2"></i>AUTHORIZE UPDATE
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="mt-4 text-center text-muted small fw-bold">
+            <i class="bi bi-lock-fill me-1"></i> SECURE DISPATCH TERMINAL — AUDIT LOG ACTIVE — APRIL 2026
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

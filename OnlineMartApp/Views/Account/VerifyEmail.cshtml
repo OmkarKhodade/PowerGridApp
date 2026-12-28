@@ -1,0 +1,61 @@
+﻿@model PowerGridApp.Components.ViewModels.VerifyEmailViewModel
+@{
+    ViewData["Title"] = "Identity Verification";
+    Layout = "~/Views/Shared/_AccountLayout.cshtml";
+}
+
+<style>
+    .verify-card {
+        background: white;
+        border-radius: 24px;
+        width: 500px;
+        padding: 50px;
+        box-shadow: 0 25px 70px rgba(0,0,0,0.07);
+        border-top: 10px solid #ffc107;
+    }
+    .form-control {
+        border-radius: 12px;
+        padding: 15px;
+        background: #f8fafc;
+        border: 2px solid #e2e8f0;
+    }
+    .btn-verify {
+        background: #212529;
+        color: white;
+        font-weight: 800;
+        text-transform: uppercase;
+        border-radius: 12px;
+        padding: 18px;
+        width: 100%;
+        border: none;
+        transition: 0.3s;
+    }
+    .btn-verify:hover { background: #000; transform: translateY(-2px); }
+</style>
+
+<div class="verify-card mx-auto">
+    <div class="text-center mb-4">
+        <i class="bi bi-shield-lock-fill text-warning" style="font-size: 3.5rem;"></i>
+        <h2 class="fw-bold mt-3">Reset Access Key</h2>
+        <p class="text-muted">Enter your registered email to verify your node identity.</p>
+    </div>
+
+    <form asp-action="VerifyEmail" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger small fw-bold mb-3"></div>
+
+        <div class="mb-4">
+            <label asp-for="Email" class="form-label fw-bold text-uppercase small text-muted">System Email</label>
+            <input asp-for="Email" class="form-control" placeholder="user@powergrid.com" />
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+
+        <button type="submit" class="btn btn-verify shadow-sm">Verify Identity</button>
+
+        <div class="text-center mt-4">
+            <a asp-action="Login" class="text-decoration-none text-muted small fw-bold">
+                <i class="bi bi-arrow-left"></i> Abort & Return
+            </a>
+        </div>
+    </form>
+</div>

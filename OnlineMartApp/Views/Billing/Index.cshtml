@@ -1,0 +1,141 @@
+@model IEnumerable<PowerGridApp.Components.Bill>
+
+@{
+    ViewData["Title"] = "Grid Financial Management";
+    // Checks if user is part of the staff or a customer to apply the correct layout
+    bool isStaff = User.IsInRole("Admin") || User.IsInRole("BillingOfficer");
+    Layout = isStaff ? "~/Views/Shared/_AdminLayout.cshtml" : "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-dark: #212529;
+        --grid-green: #198754;
+        --grid-danger: #dc3545;
+    }
+
+    .billing-container { padding: 60px 20px; background-color: #f8f9fa; min-height: 85vh; }
+
+    .header-section {
+        background: white; padding: 40px; border-radius: 20px;
+        border-left: 12px solid var(--grid-yellow);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-bottom: 45px;
+    }
+
+    .main-title { font-size: 2.2rem; font-weight: 900; color: var(--grid-dark); text-transform: uppercase; letter-spacing: -1.5px; line-height: 1; margin-bottom: 10px; }
+
+    .table-card { background: white; border-radius: 20px; box-shadow: 0 15px 50px rgba(0,0,0,0.08); overflow: hidden; border: none; }
+
+    .custom-table { margin-bottom: 0; font-size: 1.1rem; }
+    .custom-table thead th { background-color: var(--grid-dark); color: var(--grid-yellow); padding: 25px 20px; font-weight: 800; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1.5px; }
+    .custom-table tbody td { padding: 30px 20px; vertical-align: middle; border-bottom: 1px solid #f2f2f2; }
+
+    .amount-text { font-size: 1.4rem; font-weight: 900; color: var(--grid-dark); font-family: 'Segoe UI', sans-serif; }
+    
+    .badge-industrial { padding: 12px 20px; border-radius: 8px; font-size: 0.85rem; font-weight: 800; text-transform: uppercase; display: inline-block; }
+    .status-paid { background-color: #e6f4ea; color: var(--grid-green); border: 2px solid var(--grid-green); }
+    .status-pending { background-color: #fff5f5; color: var(--grid-danger); border: 2px solid var(--grid-danger); }
+
+    .btn-action { font-weight: 800; padding: 12px 25px; border-radius: 10px; text-transform: uppercase; font-size: 0.85rem; transition: 0.3s; }
+    .btn-generate { background-color: var(--grid-dark); color: var(--grid-yellow); font-weight: 800; padding: 15px 35px; border-radius: 12px; border: none; }
+</style>
+
+<div class="billing-container">
+    <div class="container-fluid">
+        
+        @* Unified Message Handling *@
+        @if (TempData["Message"] != null || TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mb-4 shadow-sm border-start border-5 border-success p-3">
+                <i class="bi bi-check-circle-fill me-2 fs-5"></i> 
+                <strong>TRANSACTION STATUS:</strong> @(TempData["Message"] ?? TempData["Success"])
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="header-section d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="main-title"><i class="bi bi-receipt-cutoff text-warning me-2"></i> FINANCIAL LEDGER</h1>
+                <p class="text-muted fw-bold mb-0">Authorized repository for energy consumption invoicing and grid payment tracking.</p>
+            </div>
+            @if (isStaff)
+            {
+                <a asp-action="Create" class="btn btn-generate shadow-lg">
+                    <i class="bi bi-plus-circle-fill me-2 text-warning"></i> GENERATE NEW INVOICE
+                </a>
+            }
+        </div>
+
+        <div class="table-card card">
+            <div class="table-responsive">
+                <table class="table custom-table table-hover">
+                    <thead>
+                        <tr>
+                            @if (isStaff) { <th>Consumer Account</th> }
+                            <th>Issuance Cycle</th>
+                            <th>Net Consumption</th>
+                            <th>Statement Total</th>
+                            <th class="text-center">Verification Status</th>
+                            <th class="text-end pe-4">Management</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                @if (isStaff)
+                                {
+                                    <td>
+                                        <div class="fw-bold text-dark">@item.Consumer?.Name</div>
+                                        <div class="small text-muted font-monospace">@item.Consumer?.EmailAddress</div>
+                                    </td>
+                                }
+                                <td class="text-muted fw-bold">@item.BillingDate.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    <span class="badge bg-light text-dark border px-3 py-2 fw-bold">@item.UnitsConsumed kWh</span> 
+                                </td>
+                                <td><span class="amount-text">₹ @item.TotalAmount</span></td>
+                                <td class="text-center">
+                                    @if (item.PaymentStatus == PowerGridApp.Components.PaymentStatus.PAID)
+                                    {
+                                        <span class="badge-industrial status-paid"><i class="bi bi-patch-check-fill me-1"></i> VERIFIED PAID</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-industrial status-pending"><i class="bi bi-clock-history me-1"></i> PENDING_ACTION</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group">
+                                        <a asp-action="Invoice" asp-route-id="@item.BillId" class="btn btn-outline-dark btn-action">VIEW INVOICE</a>
+
+                                        @if (item.PaymentStatus == PowerGridApp.Components.PaymentStatus.PENDING)
+                                        {
+                                            @if (User.IsInRole("Customer"))
+                                            {
+                                                <a asp-controller="Payment" asp-action="Checkout" asp-route-billId="@item.BillId" class="btn btn-success btn-action ms-2">AUTHORIZE PAYMENT</a>
+                                            }
+                                            else if (isStaff)
+                                            {
+                                                <form asp-controller="Payment" asp-action="ProcessPayment" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="billId" value="@item.BillId" />
+                                                    <button type="submit" class="btn btn-success btn-action ms-2" onclick="return confirm('Authorize manual payment verification for this account?');">MARK AS PAID</button>
+                                                </form>
+                                            }
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="mt-5 text-center text-muted small fw-bold">
+            <i class="bi bi-shield-lock me-1"></i> GRID FINANCIAL PORTAL — APRIL 2026 AUDIT ENABLED
+        </div>
+    </div>
+</div>

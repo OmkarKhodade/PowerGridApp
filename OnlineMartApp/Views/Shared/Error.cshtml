@@ -1,0 +1,134 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "System Error";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-dark: #212529;
+        --grid-danger: #dc3545;
+    }
+
+    .page-container {
+        padding: 60px 20px;
+        background-color: #f8f9fa;
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+    }
+
+    /* Industrial Error Card */
+    .error-card {
+        background: white;
+        padding: 50px;
+        border-radius: 16px;
+        box-shadow: 0 15px 45px rgba(0,0,0,0.1);
+        border-top: 8px solid var(--grid-danger); /* Red accent for errors */
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .main-title {
+        font-size: 2.2rem; /* Consistent Big Font Scale */
+        font-weight: 800;
+        color: var(--grid-danger);
+        text-transform: uppercase;
+        letter-spacing: -1px;
+    }
+
+    .sub-title {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--grid-dark);
+        margin-bottom: 25px;
+    }
+
+    .info-text {
+        font-size: 1.1rem; /* Large readability font */
+        line-height: 1.6;
+        color: #6c757d;
+    }
+
+    .request-id-box {
+        background-color: #f8f9fa;
+        padding: 15px 25px;
+        border-radius: 10px;
+        border-left: 5px solid var(--grid-dark);
+        font-family: 'Cascadia Code', 'Courier New', monospace;
+        margin: 20px 0;
+    }
+
+    .dev-mode-notice {
+        background-color: #fff3cd;
+        border: 1px solid #ffeeba;
+        padding: 20px;
+        border-radius: 12px;
+        margin-top: 30px;
+    }
+
+    .btn-home {
+        background-color: var(--grid-dark);
+        color: white;
+        font-weight: 700;
+        padding: 12px 30px;
+        border-radius: 10px;
+        text-transform: uppercase;
+        transition: 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+        .btn-home:hover {
+            background-color: #000;
+            color: var(--grid-yellow);
+            transform: translateY(-2px);
+        }
+</style>
+
+<div class="page-container">
+    <div class="container">
+        <div class="error-card">
+            <div class="text-center mb-4">
+                <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 4rem;"></i>
+                <h1 class="main-title mt-2">System Error</h1>
+                <h2 class="sub-title">An error occurred while processing your request.</h2>
+            </div>
+
+            <div class="section-divider mb-4" style="height: 2px; background: #eee;"></div>
+
+            @if (Model.ShowRequestId)
+            {
+                <div class="request-id-box">
+                    <strong class="text-dark uppercase small letter-spacing-1">Trace Identification:</strong>
+                    <code class="fs-5 text-danger ms-2">@Model.RequestId</code>
+                </div>
+            }
+
+            <div class="info-text">
+                <h3 class="fw-bold text-dark mt-4">Diagnostic Information</h3>
+                <p>
+                    The Smart Grid portal encountered an unexpected exception. Swapping to <strong>Development</strong> environment will display more detailed information about the specific failure.
+                </p>
+                
+                <div class="dev-mode-notice">
+                    <p class="mb-0">
+                        <i class="bi bi-shield-lock-fill me-2 text-warning"></i>
+                        <strong>Security Note:</strong> The Development environment should not be enabled for deployed applications.
+                        Doing so can result in displaying sensitive system architecture and exception details to end users.
+                    </p>
+                </div>
+
+                <p class="mt-4">
+                    For local debugging, set the <code>ASPNETCORE_ENVIRONMENT</code> variable to <code>Development</code> and restart the service.
+                </p>
+            </div>
+
+            <div class="mt-5 text-center">
+                <a href="/" class="btn-home shadow-sm">
+                    <i class="bi bi-house-door-fill me-2"></i> Return to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

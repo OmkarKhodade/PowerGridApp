@@ -1,0 +1,198 @@
+@model PowerGridApp.Components.Bill
+@{
+    ViewData["Title"] = "Bill Specification Audit";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-green: #198754;
+        --grid-dark: #212529;
+    }
+
+    .page-container {
+        padding: 50px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    /* Industrial Financial Card */
+    .details-container {
+        background: white;
+        padding: 50px;
+        border-radius: 20px;
+        box-shadow: 0 15px 45px rgba(0,0,0,0.08);
+        border-top: 8px solid var(--grid-green); /* Signature Financial Accent */
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .main-title {
+        font-size: 2.2rem; /* Consistent Big Font Scale */
+        font-weight: 800;
+        color: var(--grid-dark);
+        text-transform: uppercase;
+        letter-spacing: -1px;
+        border-left: 10px solid var(--grid-yellow);
+        padding-left: 20px;
+        margin-bottom: 35px;
+    }
+
+    .bill-id-header {
+        color: var(--grid-green);
+        font-weight: 800;
+        font-size: 1.6rem;
+        display: flex;
+        align-items: center;
+        margin-bottom: 0;
+        text-transform: uppercase;
+    }
+
+    /* Definition List Styling - Big Font */
+    dt {
+        color: #6c757d;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+        margin-top: 25px;
+    }
+
+    dd {
+        font-size: 1.25rem; /* Increased readability */
+        font-weight: 700;
+        color: var(--grid-dark);
+        border-bottom: 2px solid #f8f9fa;
+        padding-bottom: 10px;
+        margin-bottom: 0;
+    }
+
+    /* Industrial Status Badges */
+    .status-badge {
+        display: inline-block;
+        padding: 10px 25px;
+        border-radius: 50px;
+        font-weight: 800;
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .status-PAID {
+        background-color: #e6f4ea;
+        color: #198754;
+        border: 2px solid #198754;
+    }
+    
+    .status-PENDING {
+        background-color: #fff9e6;
+        color: #856404;
+        border: 2px solid #ffc107;
+    }
+
+    /* Action Buttons */
+    .btn-edit-custom {
+        background-color: var(--grid-green) !important;
+        color: white;
+        font-weight: 800;
+        padding: 15px 40px;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        border: none;
+        transition: 0.3s;
+        text-transform: uppercase;
+    }
+
+        .btn-edit-custom:hover {
+            background-color: #146c43 !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(25, 135, 84, 0.3);
+        }
+
+    .btn-back-custom {
+        background-color: #6c757d;
+        color: white;
+        font-weight: 700;
+        padding: 15px 35px;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+
+    .section-divider {
+        height: 2px;
+        background-color: #f0f0f0;
+        margin: 35px 0;
+    }
+
+    .amount-highlight {
+        font-size: 2rem;
+        color: var(--grid-green);
+        font-weight: 900;
+    }
+</style>
+
+<div class="page-container">
+    <div class="container">
+        <h2 class="main-title">Bill Specification Audit</h2>
+        
+        <div class="details-container">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h4 class="bill-id-header">
+                    <i class="bi bi-receipt-cutoff me-3 text-warning"></i> INVOICE REFERENCE #@Model.BillId
+                </h4>
+                <div class="font-monospace text-muted small">SECURE_ID: @Model.BillId</div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <dl class="row">
+                <dt class="col-sm-4">Registered Consumer Account</dt>
+                <dd class="col-sm-8">
+                    <i class="bi bi-person-circle me-2 text-primary"></i>@Model.Consumer?.Name
+                </dd>
+
+                <dt class="col-sm-4">Billing Issuance Cycle</dt>
+                <dd class="col-sm-8 text-muted">
+                    <i class="bi bi-calendar3 me-2"></i>@Model.BillingDate.ToLongDateString()
+                </dd>
+
+                <dt class="col-sm-4">Net Grid Consumption</dt>
+                <dd class="col-sm-8">
+                    <i class="bi bi-lightning-charge-fill text-warning me-2"></i>@Model.UnitsConsumed <small class="fw-normal">kWh</small>
+                </dd>
+
+                <dt class="col-sm-4">Total Amount Due</dt>
+                <dd class="col-sm-8 amount-highlight">
+                    ₹ @Model.TotalAmount
+                </dd>
+
+                <dt class="col-sm-4">Verified Payment Status</dt>
+                <dd class="col-sm-8 mt-3">
+                    <span class="status-badge status-@Model.PaymentStatus">
+                        <i class="bi @(Model.PaymentStatus.ToString() == "PAID" ? "bi-check-circle-fill" : "bi-clock-history") me-2"></i>
+                        @Model.PaymentStatus
+                    </span>
+                </dd>
+            </dl>
+
+            <div class="section-divider"></div>
+
+            <div class="d-flex justify-content-start align-items-center pt-2">
+                <a asp-action="Edit" asp-route-id="@Model.BillId" class="btn btn-edit-custom shadow-sm me-3">
+                    <i class="bi bi-pencil-square me-2"></i>Modify Bill
+                </a>
+                <a asp-action="Index" class="btn btn-back-custom shadow-sm">
+                    <i class="bi bi-arrow-left me-2"></i>Back to Repository
+                </a>
+            </div>
+        </div>
+
+        <div class="mt-4 text-center text-muted small">
+            <i class="bi bi-shield-lock me-1"></i> Authorized Financial Log — Chennai Grid Administrative Access Only — April 2026.
+        </div>
+    </div>
+</div>

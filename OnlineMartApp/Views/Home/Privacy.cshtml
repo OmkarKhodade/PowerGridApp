@@ -1,0 +1,150 @@
+﻿@{
+    ViewData["Title"] = "Privacy & Data Security Policy";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-green: #198754;
+        --grid-dark: #212529;
+    }
+
+    .page-container {
+        padding: 50px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    /* Industrial Card Styling */
+    .policy-container {
+        background: white;
+        padding: 50px;
+        border-radius: 20px;
+        box-shadow: 0 15px 45px rgba(0,0,0,0.08);
+        border-top: 8px solid var(--grid-yellow); /* Signature Industry Accent */
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .main-title {
+        font-size: 2.2rem; /* Consistent Big Font Scale */
+        font-weight: 800;
+        color: var(--grid-dark);
+        text-transform: uppercase;
+        letter-spacing: -1px;
+        margin-bottom: 10px;
+    }
+
+    .policy-lead {
+        font-size: 1.25rem;
+        color: #6c757d;
+        margin-bottom: 40px;
+        font-weight: 500;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--grid-green);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 3px solid #f0f0f0;
+        padding-bottom: 12px;
+        margin-top: 45px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+    }
+
+        .section-title::before {
+            content: "";
+            width: 12px;
+            height: 12px;
+            background-color: var(--grid-yellow);
+            margin-right: 15px;
+            border-radius: 3px;
+        }
+
+    .policy-text {
+        font-size: 1.1rem; /* Consistent 1.1rem scale */
+        line-height: 1.8;
+        color: #495057;
+    }
+
+    /* Industrial Highlight Box */
+    .highlight-box {
+        background-color: #fffdf5;
+        border-left: 6px solid var(--grid-yellow);
+        padding: 25px;
+        margin: 30px 0;
+        border-radius: 0 12px 12px 0;
+        box-shadow: 0 4px 15px rgba(255, 193, 7, 0.05);
+    }
+
+        .highlight-box strong {
+            font-size: 1.2rem;
+            color: var(--grid-dark);
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+    /* Security Footer Box */
+    .security-footer {
+        background-color: var(--grid-dark);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-top: 60px;
+        display: flex;
+        align-items: center;
+        border-left: 6px solid var(--grid-green);
+    }
+
+        .security-footer i {
+            font-size: 2.5rem;
+            color: var(--grid-green);
+            margin-right: 25px;
+        }
+</style>
+
+<div class="page-container">
+    <div class="policy-container">
+        <header class="mb-5">
+            <h1 class="main-title">@ViewData["Title"]</h1>
+            <p class="policy-lead">Protecting consumer data integrity and power grid operational security.</p>
+        </header>
+
+        <section class="policy-text">
+            <h3 class="section-title">01. Data Collection Protocols</h3>
+            <p>
+                The Smart Power Grid System collects only the essential parameters required for **Meter Asset Management** and **Billing Cycle Processing**. This includes encrypted consumer identities, service point addresses, and primary contact nodes.
+            </p>
+
+            <div class="highlight-box">
+                <strong><i class="bi bi-lightning-charge-fill text-warning"></i> Meter Consumption Data</strong>
+                Energy usage metrics are recorded at fixed intervals to ensure accurate billing generation and to facilitate real-time monitoring of regional grid load distribution.
+            </div>
+
+            <h3 class="section-title">02. Multi-Level Data Security</h3>
+            <p>
+                Access to sensitive operational data is strictly governed by **Role-Based Access Control (RBAC)**. Internal entities such as Billing Officers and Meter Readers are granted permissions based on the principle of least privilege to prevent unauthorized profiling.
+            </p>
+
+            <h3 class="section-title">03. Regulatory Compliance</h3>
+            <p>
+                All anonymized grid metrics are utilized for **Regulatory Compliance Auditing**. These logs ensure the system adheres to international utility management standards and regional power distribution laws.
+            </p>
+        </section>
+        
+        <div class="security-footer shadow-lg">
+            <i class="bi bi-shield-lock-fill"></i>
+            <div>
+                <h5 class="fw-bold mb-1 text-uppercase letter-spacing-1">Encryption Standard Active</h5>
+                <p class="mb-0 text-white-50 fs-6">
+                    Consumer energy data is encrypted and managed within a secured SQL Server environment, verified for the April 2026 security cycle.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

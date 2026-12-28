@@ -1,0 +1,160 @@
+﻿@using PowerGridApp.Components;
+@{
+    ViewData["Title"] = "Executive Command Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-dark: #1e293b;
+        --bg-light: #f1f5f9;
+        --border-color: #e2e8f0;
+        --grid-green: #198754;
+    }
+
+    /* Core Hover Effects */
+    .telemetry-card {
+        transition: 0.3s ease;
+        text-decoration: none !important;
+        border: 1px solid var(--border-color);
+    }
+
+        .telemetry-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08) !important;
+            border-color: var(--grid-yellow) !important;
+        }
+
+    .quick-link-btn:hover {
+        background: var(--grid-yellow) !important;
+        color: var(--grid-dark) !important;
+        transform: scale(1.03);
+    }
+</style>
+
+<div class="container-fluid py-4" style="background-color: var(--bg-light); min-height: 90vh;">
+    
+    @* Dashboard Header - Scaled Down *@
+    <div class="bg-white p-4 rounded-3 mb-4 shadow-sm border-start border-5 d-flex justify-content-between align-items-center" style="border-color: var(--grid-yellow) !important;">
+        <div>
+            <h2 class="fw-extrabold text-uppercase mb-1" style="color: var(--grid-dark); letter-spacing: -1px; font-size: 1.75rem;">
+                Welcome, <span class="px-2 rounded text-warning bg-dark">@User.Identity?.Name</span>
+            </h2>
+            <div class="text-muted fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.75rem;">
+                <i class="bi bi-cpu-fill text-warning me-1"></i> Grid Central Node /
+                <span>@(User.IsInRole("Admin") ? "Full Administrative Interface" : "Operational Staff Terminal")</span>
+            </div>
+        </div>
+        <div class="text-end d-none d-md-block">
+            <span class="badge rounded-pill bg-success-subtle text-success border border-success px-3 py-2 fw-bold">
+                <i class="bi bi-shield-fill-check me-1"></i> SYSTEM_SECURE_LIVE
+            </span>
+            <div class="mt-1 font-monospace text-muted" style="font-size: 0.7rem;">ID: GRID-PRIME-01-2026</div>
+        </div>
+    </div>
+
+    @* Telemetry Cards - Logic Unchanged *@
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <a asp-controller="Consumer" asp-action="Index" class="telemetry-card bg-white p-3 rounded-3 shadow-sm d-block">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold text-uppercase text-secondary" style="font-size: 0.75rem; letter-spacing: 1px;">Total Consumers</span>
+                    <i class="bi bi-people-fill fs-4 text-warning"></i>
+                </div>
+                <div class="fs-2 fw-bold text-dark">@ViewBag.TotalConsumers</div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a asp-controller="Meter" asp-action="Index" class="telemetry-card bg-white p-3 rounded-3 shadow-sm d-block">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold text-uppercase text-secondary" style="font-size: 0.75rem; letter-spacing: 1px;">Active Meters</span>
+                    <i class="bi bi-lightning-charge-fill fs-4 text-warning"></i>
+                </div>
+                <div class="fs-2 fw-bold text-dark">@ViewBag.ActiveMeters</div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a asp-controller="Billing" asp-action="Index" class="telemetry-card bg-white p-3 rounded-3 shadow-sm d-block border-end border-5" style="border-color: var(--grid-green) !important;">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold text-uppercase text-secondary" style="font-size: 0.75rem; letter-spacing: 1px;">Pending Invoices</span>
+                    <i class="bi bi-receipt-cutoff fs-4 text-success"></i>
+                </div>
+                <div class="fs-2 fw-bold text-dark">@ViewBag.PendingBills</div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a asp-controller="Outage" asp-action="Index" class="telemetry-card bg-white p-3 rounded-3 shadow-sm d-block border-end border-5" style="border-color: #dc3545 !important;">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold text-uppercase text-secondary" style="font-size: 0.75rem; letter-spacing: 1px;">Reported Outages</span>
+                    <i class="bi bi-exclamation-triangle-fill fs-4 text-danger"></i>
+                </div>
+                <div class="fs-2 fw-bold text-dark">@ViewBag.ActiveOutages</div>
+            </a>
+        </div>
+    </div>
+
+    @* Revenue Section *@
+    <div class="row g-3 mb-4 justify-content-center">
+        <div class="col-md-5">
+            <div class="bg-white p-3 rounded-3 shadow-sm border-top border-5" style="border-color: var(--grid-green) !important;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-uppercase text-secondary" style="font-size: 0.75rem; letter-spacing: 1px;">Certified Revenue (PAID)</span>
+                    <i class="bi bi-currency-rupee fs-4 text-success"></i>
+                </div>
+                <div class="fs-3 fw-bold text-success">₹ @(ViewBag.TotalRevenue?.ToString("N2") ?? "0.00")</div>
+            </div>
+        </div>
+    </div>
+
+    @* Quick Links - Using Bootstrap Button Classes *@
+    <div class="row g-2 mb-4">
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="col-md-3">
+                <a asp-controller="UserManager" asp-action="Index" class="quick-link-btn btn btn-light border w-100 py-3 fw-bold text-uppercase small shadow-sm d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-shield-lock-fill"></i> User Security
+                </a>
+            </div>
+        }
+        <div class="col-md-3">
+            <a asp-controller="Reading" asp-action="Index" class="quick-link-btn btn btn-light border w-100 py-3 fw-bold text-uppercase small shadow-sm d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-activity"></i> Consumption Logs
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a asp-controller="Outage" asp-action="Index" class="quick-link-btn btn btn-light border w-100 py-3 fw-bold text-uppercase small shadow-sm d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-broadcast"></i> Outage Hub
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a asp-controller="Report" asp-action="Index" class="quick-link-btn btn btn-light border w-100 py-3 fw-bold text-uppercase small shadow-sm d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-file-earmark-bar-graph-fill"></i> Compliance
+            </a>
+        </div>
+    </div>
+
+    @* Notice Bar *@
+    <div class="row">
+        <div class="col-12">
+            <div class="bg-dark text-light p-3 rounded-2 shadow-sm border-start border-4 border-warning d-flex align-items-center">
+                <i class="bi bi-terminal-fill me-3 fs-5 text-warning"></i>
+                <span class="small fw-semibold">
+                    OPERATIONAL NOTICE: Regional billing cycles for <strong>April 2026</strong> are active.
+                    @if (ViewBag.ActiveOutages > 0)
+                    {
+                        <span class="text-danger fw-bold ms-1">CRITICAL: @ViewBag.ActiveOutages active outages require resolution.</span>
+                    }
+                    else
+                    {
+                        <span class="text-success fw-bold ms-1">Grid stability nominal. No active outages reported.</span>
+                    }
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 text-center text-muted fw-bold" style="font-size: 0.7rem; letter-spacing: 1px;">
+        <i class="bi bi-lock-fill me-1"></i> SECURE GATEWAY — CHENNAI HUB NODE — APRIL 2026 AUDIT ENABLED
+    </div>
+</div>

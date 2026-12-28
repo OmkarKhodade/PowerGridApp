@@ -1,0 +1,196 @@
+﻿@model PowerGridApp.Components.Consumer
+@{
+    ViewData["Title"] = "Consumer Profile Specifications";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-green: #198754;
+        --grid-dark: #212529;
+    }
+
+    .page-container {
+        padding: 60px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    /* Industrial Profile Card */
+    .profile-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 15px 50px rgba(0,0,0,0.08);
+        border: none;
+        border-top: 8px solid var(--grid-yellow); /* Heavy Industrial Accent */
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .profile-header {
+        background-color: var(--grid-dark);
+        color: white;
+        padding: 35px 45px;
+        border-bottom: 2px solid #333;
+    }
+
+    .main-title {
+        font-size: 2.2rem; /* Consistent Big Font Scale */
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: -1px;
+        margin: 0;
+    }
+
+    .profile-body {
+        padding: 50px;
+    }
+
+    /* Section Headings */
+    .info-group-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--grid-green);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+    }
+
+        .info-group-title i {
+            margin-right: 15px;
+            font-size: 1.8rem;
+        }
+
+    /* Data List Styling - Big Font */
+    .data-row {
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .data-label {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: block;
+    }
+
+    .data-value {
+        font-size: 1.25rem; /* Increased readability */
+        font-weight: 700;
+        color: var(--grid-dark);
+        display: block;
+        margin-top: 5px;
+    }
+
+    .badge-status {
+        background-color: #e9f5ee;
+        color: var(--grid-green);
+        padding: 8px 18px;
+        border-radius: 8px;
+        font-weight: 800;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+    }
+
+    .section-divider {
+        width: 1px;
+        background-color: #eee;
+        height: 100%;
+    }
+
+    @@media (max-width: 768px) {
+        .section-divider {
+            display: none;
+        }
+    }
+</style>
+
+<div class="page-container">
+    <div class="profile-card">
+        <div class="profile-header d-flex justify-content-between align-items-center">
+            <h1 class="main-title">
+                <i class="bi bi-person-lines-fill text-warning me-3"></i>ACCOUNT SPECIFICATIONS
+            </h1>
+            <span class="badge-status">
+                <i class="bi bi-shield-check me-2"></i>Verified Consumer
+            </span>
+        </div>
+
+        <div class="profile-body">
+            <div class="row g-5">
+                <div class="col-md-6">
+                    <h5 class="info-group-title">
+                        <i class="bi bi-person-badge"></i>Personal Identity
+                    </h5>
+                    
+                    <div class="data-row">
+                        <span class="data-label">Legal Full Name</span>
+                        <span class="data-value">@Model.Name</span>
+                    </div>
+
+                    <div class="data-row">
+                        <span class="data-label">Registered Email Node</span>
+                        <span class="data-value text-primary">@Model.EmailAddress</span>
+                    </div>
+
+                    <div class="data-row">
+                        <span class="data-label">Primary Contact Number</span>
+                        <span class="data-value">@Model.PhoneNo</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h5 class="info-group-title">
+                        <i class="bi bi-geo-alt"></i>Service Location
+                    </h5>
+
+                    <div class="data-row">
+                        <span class="data-label">Housing Asset Number</span>
+                        <span class="data-value">#@Model.HouseNo</span>
+                    </div>
+
+                    <div class="data-row">
+                        <span class="data-label">Grid Service Address</span>
+                        <span class="data-value">@Model.AddressLine1 @Model.AddressLine2</span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="data-row">
+                                <span class="data-label">District / State</span>
+                                <span class="data-value">@Model.District, @Model.State</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="data-row">
+                                <span class="data-label">Postal Index Code</span>
+                                <span class="data-value">@Model.PostalCode</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-top">
+                <div class="d-flex justify-content-between align-items-center">
+                    <p class="text-muted small mb-0">
+                        <i class="bi bi-info-circle me-1"></i> For profile modifications, please contact the central grid administration hub.
+                    </p>
+                    <div class="font-monospace text-muted small uppercase">
+                        Reference_ID: @Model.ConsumerId
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4 text-center text-muted small">
+        <i class="bi bi-lock-fill me-1"></i> Secure Grid Interface — Session encrypted and logged for the April 2026 Audit cycle.
+    </div>
+</div>

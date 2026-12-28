@@ -1,0 +1,147 @@
+﻿@model PowerGridApp.Components.Slider
+@{
+    ViewData["Title"] = "Edit Slider";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-dark: #212529;
+        --grid-green: #198754;
+    }
+
+    .page-container {
+        padding: 50px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    /* Industrial Card Styling */
+    .form-card {
+        background: white;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        border-top: 6px solid var(--grid-yellow); /* Signature accent */
+    }
+
+    .main-title {
+        font-size: 2.2rem; /* Consistent Big Font */
+        font-weight: 800;
+        color: var(--grid-dark);
+        text-transform: uppercase;
+        letter-spacing: -1px;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: var(--grid-dark);
+        font-size: 1.1rem; /* Increased font for labels */
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-control {
+        padding: 12px 15px;
+        font-size: 1.1rem;
+        border-radius: 8px;
+        border: 2px solid #e9ecef;
+    }
+
+        .form-control:focus {
+            border-color: var(--grid-yellow);
+            box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.1);
+        }
+
+    .readonly-field {
+        background-color: #f8f9fa !important;
+        font-weight: 600;
+        color: #6c757d;
+    }
+
+    .btn-save {
+        background-color: var(--grid-green);
+        color: white;
+        font-weight: 700;
+        padding: 12px 30px;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: 0.3s;
+        border: none;
+    }
+
+        .btn-save:hover {
+            background-color: #146c43;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(25, 135, 84, 0.3);
+        }
+
+    .btn-cancel {
+        font-weight: 600;
+        padding: 12px 25px;
+    }
+
+    .section-divider {
+        height: 2px;
+        background-color: #f0f0f0;
+        margin: 25px 0;
+    }
+</style>
+
+<div class="page-container">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="form-card">
+                <div class="mb-4">
+                    <h2 class="main-title mb-1">EDIT SLIDER ASSET</h2>
+                    <p class="text-muted fs-5">Modify properties for the selected promotional banner.</p>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <input type="hidden" asp-for="Id" />
+                    
+                    <div class="mb-4">
+                        <label asp-for="Title" class="form-label">Asset Title</label>
+                        <input asp-for="Title" class="form-control" placeholder="Enter banner title..." />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="FilePath" class="form-label">Resource Path</label>
+                        <input asp-for="FilePath" class="form-control readonly-field" readonly />
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-4">
+                            <label asp-for="Width" class="form-label">Width (px)</label>
+                            <input asp-for="Width" class="form-control readonly-field" readonly />
+                        </div>
+                        <div class="col-6 mb-4">
+                            <label asp-for="Height" class="form-label">Height (px)</label>
+                            <input asp-for="Height" class="form-control readonly-field" readonly />
+                        </div>
+                    </div>
+
+                    <div class="mb-5">
+                        <label asp-for="Size" class="form-label">File Size (Bytes)</label>
+                        <input asp-for="Size" class="form-control readonly-field" readonly />
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center border-top pt-4">
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-cancel">
+                            <i class="bi bi-arrow-left me-2"></i>BACK TO LIST
+                        </a>
+                        <button type="submit" class="btn btn-save shadow-sm">
+                            <i class="bi bi-check-circle me-2"></i>SAVE CHANGES
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

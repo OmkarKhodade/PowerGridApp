@@ -1,0 +1,137 @@
+@model PowerGridApp.Components.Consumer
+
+@{
+    ViewData["Title"] = "Consumer Node Audit";
+    // Checks if user is Staff (Admin or Grid Personnel)
+    bool isStaff = User.IsInRole("Admin") || User.IsInRole("BillingOfficer") || User.IsInRole("MeterReader");
+    Layout = isStaff ? "~/Views/Shared/_AdminLayout.cshtml" : "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-dark: #212529;
+        --grid-blue: #0d6efd;
+    }
+
+    .page-container {
+        padding: 50px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    .details-container {
+        background: white;
+        padding: 50px;
+        border-radius: 20px;
+        box-shadow: 0 15px 45px rgba(0,0,0,0.08);
+        border-top: 10px solid var(--grid-yellow); /* Consumer Accent */
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .main-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--grid-dark);
+        text-transform: uppercase;
+        letter-spacing: -1px;
+        border-left: 10px solid var(--grid-yellow);
+        padding-left: 20px;
+        margin-bottom: 35px;
+    }
+
+    dt {
+        color: #6c757d;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+        margin-top: 25px;
+    }
+
+    dd {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--grid-dark);
+        border-bottom: 2px solid #f8f9fa;
+        padding-bottom: 10px;
+    }
+
+    .btn-edit-custom {
+        background-color: var(--grid-dark) !important;
+        color: var(--grid-yellow) !important;
+        font-weight: 800;
+        padding: 15px 40px;
+        border-radius: 12px;
+        text-transform: uppercase;
+        border: none;
+    }
+
+    .btn-back-custom {
+        background-color: #6c757d;
+        color: white;
+        font-weight: 700;
+        padding: 15px 35px;
+        border-radius: 12px;
+        text-transform: uppercase;
+        text-decoration: none;
+    }
+</style>
+
+<div class="page-container">
+    <div class="container">
+        <h2 class="main-title">Consumer Node Audit</h2>
+        
+        <div class="details-container">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h4 class="fw-bold text-dark text-uppercase">
+                    <i class="bi bi-person-badge-fill me-3 text-warning"></i> Grid Profile: @Model.Name
+                </h4>
+                <div class="font-monospace text-muted small">REGISTRY_ID: @Model.ConsumerId</div>
+            </div>
+
+            <hr class="my-4" style="opacity: 0.1;" />
+
+            <dl class="row">
+                <dt class="col-sm-4">Full Identity Name</dt>
+                <dd class="col-sm-8">@Model.Name</dd>
+
+                <dt class="col-sm-4">Primary Contact Node</dt>
+                <dd class="col-sm-8 text-primary">
+                    <i class="bi bi-telephone-fill me-2"></i>@Model.PhoneNo
+                </dd>
+
+                <dt class="col-sm-4">Corporate/Registry Email</dt>
+                <dd class="col-sm-8">
+                    <i class="bi bi-envelope-at-fill me-2 text-warning"></i>@Model.EmailAddress
+                </dd>
+
+                <dt class="col-sm-4">Physical Asset Location</dt>
+                <dd class="col-sm-8 text-muted">
+                    <i class="bi bi-geo-alt-fill me-2"></i>
+                    @Model.HouseNo, @Model.AddressLine1, @Model.District, @Model.PostalCode
+                </dd>
+            </dl>
+
+            <hr class="my-5" style="opacity: 0.1;" />
+
+            <div class="d-flex justify-content-start align-items-center pt-2">
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.ConsumerId" class="btn btn-edit-custom shadow-sm me-3">
+                        <i class="bi bi-pencil-square me-2"></i>Modify Profile
+                    </a>
+                }
+
+                <a asp-action="Index" class="btn btn-back-custom shadow-sm">
+                    <i class="bi bi-arrow-left me-2"></i>Back to Directory
+                </a>
+            </div>
+        </div>
+
+        <div class="mt-5 text-center text-muted small fw-bold">
+            <i class="bi bi-shield-lock me-1"></i> SECURE CONSUMER DATA — CHENNAI HUB — APRIL 2026
+        </div>
+    </div>
+</div>

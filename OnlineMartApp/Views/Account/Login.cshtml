@@ -1,0 +1,230 @@
+﻿@using PowerGridApp.Components.ViewModels;
+@model LoginViewModel;
+
+@{
+    ViewData["Title"] = "System Authorization";
+    Layout = "~/Views/Shared/_AccountLayout.cshtml";
+    // Capture ReturnUrl from Query String for automatic redirection
+    var returnUrl = Context.Request.Query["ReturnUrl"];
+}
+
+<style>
+    :root {
+        --primary: #f5b400;
+        --light-bg: #f8fafc;
+        --panel-white: #ffffff;
+        --border-color: #e2e8f0;
+        --text-dark: #1e293b;
+        --text-muted: #64748b;
+    }
+
+    body {
+        background: radial-gradient(circle at center, #ffffff 0%, #e2e8f0 100%);
+        min-height: 100vh;
+        margin: 0;
+        font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-dark);
+    }
+
+    .business-card {
+        width: 880px;
+        max-width: 95%;
+        background: var(--panel-white);
+        border-radius: 24px;
+        overflow: hidden;
+        display: flex;
+        box-shadow: 0 25px 70px rgba(0,0,0,0.07);
+        border: 1px solid var(--border-color);
+        border-top: 10px solid var(--primary);
+    }
+
+    .branding-side {
+        flex: 1;
+        padding: 60px 55px;
+        background: linear-gradient(180deg, #f1f5f9, #ffffff);
+        border-right: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .status-indicator {
+        font-size: 0.75rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #b45309;
+        font-weight: 800;
+        margin-bottom: 20px;
+        display: inline-block;
+    }
+
+    .main-title {
+        font-size: 2.4rem;
+        font-weight: 900;
+        line-height: 1.1;
+        margin-bottom: 25px;
+        color: var(--text-dark);
+        letter-spacing: -1px;
+    }
+
+    .form-side {
+        flex: 1.2;
+        padding: 70px 65px;
+        background: var(--panel-white);
+    }
+
+    .form-label {
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: var(--text-muted);
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .form-control {
+        background: #f8fafc;
+        border: 2px solid #e2e8f0;
+        color: var(--text-dark);
+        border-radius: 12px;
+        padding: 16px;
+        font-size: 1rem;
+        width: 100%;
+        transition: 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 15px rgba(245, 180, 0, 0.1);
+        background: #ffffff;
+    }
+
+    .btn-authorize {
+        width: 100%;
+        margin-top: 15px;
+        background: var(--text-dark);
+        color: #ffffff;
+        font-weight: 800;
+        border: none;
+        border-radius: 12px;
+        padding: 18px;
+        font-size: 1rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        transition: 0.3s ease;
+        cursor: pointer;
+    }
+
+    .btn-authorize:hover {
+        background: #000000;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .link-energy {
+        color: #2563eb;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+
+    .footer-note {
+        position: absolute;
+        bottom: 30px;
+        text-align: center;
+        width: 100%;
+        font-size: 0.75rem;
+        letter-spacing: 1.5px;
+        color: #94a3b8;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    @@media (max-width: 850px) {
+        .business-card { flex-direction: column; width: 480px; }
+        .branding-side { border-right: none; border-bottom: 1px solid var(--border-color); text-align: center; padding: 40px; }
+        .form-side { padding: 40px; }
+    }
+</style>
+
+<div class="business-card">
+    <div class="branding-side">
+        <div class="status-indicator">
+            <i class="bi bi-shield-check-fill me-1"></i> Secure Node
+        </div>
+
+        <h1 class="main-title">
+            Smart Grid<br />
+            <span style="color: #94a3b8; font-weight: 500;">Control Hub</span>
+        </h1>
+
+        <p style="color: var(--text-muted); line-height: 1.6;">
+            Unified access portal for Grid Personnel and Consumers. Please authorize your session to continue.
+        </p>
+    </div>
+
+    <div class="form-side">
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-info py-2 px-3 mb-4 rounded-3 small fw-bold border-0 shadow-sm" style="background: #e0f2fe; color: #0369a1;">
+                <i class="bi bi-info-circle-fill me-2"></i> @TempData["Message"]
+            </div>
+        }
+
+        <form asp-action="Login" asp-route-returnurl="@returnUrl" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-4 fw-bold"></div>
+
+            <div class="mb-4">
+                <label asp-for="Email" class="form-label">System Identity / Email</label>
+                <input asp-for="Email" class="form-control" autocomplete="off" placeholder="user@powergrid.com" />
+                <span asp-validation-for="Email" class="text-danger small fw-bold"></span>
+            </div>
+
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label asp-for="Password" class="form-label mb-0">Access Key</label>
+                    <a asp-action="VerifyEmail" class="link-energy">Reset Key?</a>
+                </div>
+                <input asp-for="Password" class="form-control" type="password" placeholder="••••••••" />
+                <span asp-validation-for="Password" class="text-danger small fw-bold"></span>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="RememberMe" class="form-check-input" id="rememberMe" />
+                <label for="rememberMe" class="form-check-label text-muted small ms-1" style="font-weight: 600; cursor:pointer;">
+                    Maintain Active Session
+                </label>
+            </div>
+
+            <button type="submit" class="btn-authorize shadow-sm">
+                Authorize Access
+            </button>
+
+            <p class="mt-4 text-center text-muted" style="font-size: 0.95rem;">
+                New Consumer? 
+                <a asp-action="Register" class="link-energy ms-1">Establish Node</a>
+            </p>
+
+            <div class="text-center mt-4 pt-4 border-top" style="border-color: #f1f5f9 !important;">
+                <a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted small fw-bold">
+                    <i class="bi bi-arrow-left me-1"></i> Exit to Main Grid
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="footer-note">
+    CHENNAI DATA HUB • SECURE PROTOCOL • 2026
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

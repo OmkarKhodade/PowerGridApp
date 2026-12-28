@@ -1,0 +1,163 @@
+@model PowerGridApp.Components.ComplianceReport
+@{
+    ViewData["Title"] = "Compliance Audit Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-dark: #212529;
+        --grid-blue: #0d6efd;
+    }
+
+    .page-container {
+        padding: 50px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    /* Industrial Details Card */
+    .details-card {
+        background: white;
+        padding: 45px;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        border-top: 6px solid var(--grid-yellow); /* Signature accent */
+    }
+
+    .main-title {
+        font-size: 2.2rem; /* Consistent Big Font Scale */
+        font-weight: 800;
+        color: var(--grid-dark);
+        text-transform: uppercase;
+        letter-spacing: -1px;
+        border-left: 8px solid var(--grid-yellow);
+        padding-left: 20px;
+        margin-bottom: 35px;
+    }
+
+    /* Definition List Styling - Big Font */
+    dt {
+        color: #6c757d;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+        margin-top: 25px;
+    }
+
+    dd {
+        font-size: 1.25rem; /* Increased readability */
+        font-weight: 600;
+        color: var(--grid-dark);
+        border-bottom: 2px solid #f8f9fa;
+        padding-bottom: 8px;
+        margin-bottom: 0;
+    }
+
+    .remarks-box {
+        background-color: #fcfcfc;
+        padding: 20px;
+        border-radius: 10px;
+        border: 1px solid #eee;
+        font-style: italic;
+        color: #495057;
+    }
+
+    /* Action Buttons */
+    .btn-edit-custom {
+        background-color: var(--grid-blue);
+        color: white;
+        font-weight: 700;
+        padding: 12px 35px;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        border: none;
+        transition: 0.3s;
+        text-transform: uppercase;
+    }
+
+        .btn-edit-custom:hover {
+            background-color: #0b5ed7;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+            color: white;
+        }
+
+    .btn-back-custom {
+        background-color: #6c757d;
+        color: white;
+        font-weight: 700;
+        padding: 12px 30px;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+
+        .btn-back-custom:hover {
+            background-color: #5a6268;
+            color: white;
+        }
+
+    .section-divider {
+        height: 2px;
+        background-color: #f0f0f0;
+        margin: 30px 0;
+    }
+</style>
+
+<div class="page-container">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <h2 class="main-title">Compliance Audit Details</h2>
+            
+            <div class="details-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-800 text-dark mb-0">
+                        <i class="bi bi-calendar-check text-warning me-2"></i>REPORT DATE: @Model.ReportDate.ToShortDateString()
+                    </h4>
+                    <span class="badge bg-dark-subtle text-dark border px-3 py-2">REF_ID: @Model.ReportId</span>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <dl class="row">
+                    <dt class="col-sm-4">Total Grid Consumption</dt>
+                    <dd class="col-sm-8 text-primary">
+                        <i class="bi bi-lightning-charge me-2"></i>@Model.TotalUnitsConsumed <small class="text-muted fw-normal">kWh</small>
+                    </dd>
+
+                    <dt class="col-sm-4">Revenue Generated</dt>
+                    <dd class="col-sm-8 text-success">
+                        <i class="bi bi-currency-rupee me-1"></i>@Model.RevenueGenerated.ToString("N2")
+                    </dd>
+
+                    <dt class="col-sm-4">Auditor Remarks</dt>
+                    <dd class="col-sm-8 mt-2">
+                        <div class="remarks-box">
+                            @(string.IsNullOrEmpty(Model.Remarks) ? "No additional remarks provided for this audit period." : Model.Remarks)
+                        </div>
+                    </dd>
+                </dl>
+
+                <div class="section-divider"></div>
+
+                <div class="d-flex justify-content-start align-items-center pt-2">
+                    <a asp-action="Edit" asp-route-id="@Model.ReportId" class="btn btn-edit-custom shadow-sm me-3">
+                        <i class="bi bi-pencil-square me-2"></i>Modify Report
+                    </a>
+                    <a asp-action="Index" class="btn btn-back-custom shadow-sm">
+                        <i class="bi bi-arrow-left me-2"></i>Back to Repository
+                    </a>
+                </div>
+            </div>
+
+            <div class="mt-4 text-center text-muted small">
+                <i class="bi bi-shield-lock me-1"></i> This is a system-generated compliance document verified for the April 2026 audit cycle.
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,175 @@
+@model PowerGridApp.Components.MeterReading
+@{
+    ViewData["Title"] = "Edit Grid Reading";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-green: #198754;
+        --grid-dark: #212529;
+    }
+
+    .page-container {
+        padding: 50px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    .edit-container {
+        background: white;
+        padding: 45px;
+        border-radius: 20px;
+        box-shadow: 0 15px 45px rgba(0,0,0,0.08);
+        border-top: 10px solid var(--grid-yellow);
+        max-width: 750px;
+        margin: 0 auto;
+    }
+
+    .main-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--grid-dark);
+        text-transform: uppercase;
+        letter-spacing: -1px;
+        border-left: 10px solid var(--grid-yellow);
+        padding-left: 20px;
+        margin-bottom: 35px;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: var(--grid-dark);
+        font-size: 1.1rem;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-control, .form-select {
+        padding: 15px;
+        font-size: 1.1rem;
+        border-radius: 12px;
+        border: 2px solid #e9ecef;
+        background-color: #fdfdfd;
+        transition: 0.3s;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--grid-yellow);
+            background-color: #fff;
+            box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.1);
+            outline: none;
+        }
+
+    .btn-save {
+        background-color: var(--grid-green) !important;
+        border: none;
+        color: white;
+        font-weight: 800;
+        padding: 18px 45px;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        transition: 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+        .btn-save:hover {
+            background-color: #146c43 !important;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(25, 135, 84, 0.3);
+        }
+
+    .btn-cancel {
+        background-color: #6c757d;
+        color: white;
+        font-weight: 700;
+        padding: 18px 35px;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        text-decoration: none;
+        display: inline-block;
+        transition: 0.3s;
+    }
+
+        .btn-cancel:hover {
+            background-color: #495057;
+            color: white;
+        }
+
+    .section-divider {
+        height: 2px;
+        background-color: #f0f0f0;
+        margin: 40px 0;
+    }
+
+    .input-group-text {
+        background-color: var(--grid-dark);
+        color: var(--grid-yellow);
+        border: none;
+        font-weight: 800;
+        border-radius: 0 12px 12px 0 !important;
+    }
+</style>
+
+<div class="page-container">
+    <div class="container">
+        <h2 class="main-title">Correction Terminal: Reading #@Model.ReadingId</h2>
+        
+        <div class="edit-container">
+            @* Explicitly set method POST and AntiForgeryToken *@
+            <form asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-4 fw-bold"></div>
+                
+                @* Hidden ID is mandatory for the Controller to find the record *@
+                <input type="hidden" asp-for="ReadingId" />
+
+                <div class="form-group mb-5">
+                    <label asp-for="MeterId" class="form-label">Active Meter Asset</label>
+                    <select asp-for="MeterId" asp-items="ViewBag.MeterId" class="form-select shadow-sm"></select>
+                    <span asp-validation-for="MeterId" class="text-danger small fw-bold"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group mb-4">
+                        <label asp-for="ReadingDate" class="form-label">Audit Log Date</label>
+                        <input asp-for="ReadingDate" class="form-control shadow-sm" type="date" />
+                        <span asp-validation-for="ReadingDate" class="text-danger small fw-bold"></span>
+                    </div>
+
+                    <div class="col-md-6 form-group mb-4">
+                        <label asp-for="UnitsConsumed" class="form-label">Telemetry (kWh)</label>
+                        <div class="input-group">
+                            <input asp-for="UnitsConsumed" class="form-control shadow-sm fw-bold" placeholder="0.00" />
+                            <span class="input-group-text">kWh</span>
+                        </div>
+                        <span asp-validation-for="UnitsConsumed" class="text-danger small fw-bold"></span>
+                    </div>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-cancel shadow-sm">
+                        <i class="bi bi-arrow-left me-2"></i>Abort Audit
+                    </a>
+                    <button type="submit" class="btn btn-save shadow-lg">
+                        <i class="bi bi-shield-check-fill me-2"></i>Commit Corrections
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="mt-5 text-center text-muted small fw-bold">
+            <i class="bi bi-shield-lock me-1"></i> LOGGING ENABLED — ALL CHANGES ARE TRACEABLE IN THE APRIL 2026 AUDIT CYCLE.
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

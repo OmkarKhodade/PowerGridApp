@@ -1,0 +1,150 @@
+@model PowerGridApp.Components.MeterReading
+@{
+    ViewData["Title"] = "Record Meter Reading";
+    // Checks if user is Staff (Admin or Meter Reader) to apply the management layout
+    bool isStaff = User.IsInRole("Admin") || User.IsInRole("MeterReader");
+    Layout = isStaff ? "~/Views/Shared/_AdminLayout.cshtml" : "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-green: #198754;
+        --grid-dark: #212529;
+    }
+
+    .page-container {
+        padding: 50px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    .form-container {
+        background: white;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 15px 45px rgba(0,0,0,0.05);
+        border-top: 8px solid var(--grid-yellow);
+        max-width: 750px;
+        margin: 0 auto;
+    }
+
+    .main-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--grid-dark);
+        text-transform: uppercase;
+        letter-spacing: -1px;
+        border-left: 10px solid var(--grid-yellow);
+        padding-left: 20px;
+        margin-bottom: 35px;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: var(--grid-dark);
+        font-size: 1.1rem;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-control, .form-select {
+        padding: 15px;
+        font-size: 1.1rem;
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        transition: 0.3s ease;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--grid-yellow);
+            box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.1);
+            background-color: #fff;
+        }
+
+    .btn-save {
+        background-color: var(--grid-green) !important;
+        border: none;
+        color: white;
+        font-weight: 800;
+        padding: 18px 45px;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        transition: 0.3s;
+        text-transform: uppercase;
+    }
+
+        .btn-save:hover {
+            background-color: #146c43 !important;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(25, 135, 84, 0.3);
+        }
+
+    .btn-cancel {
+        font-weight: 700;
+        padding: 18px 30px;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        transition: 0.3s;
+    }
+</style>
+
+<div class="page-container">
+    <div class="container">
+        <h2 class="main-title">Capture Grid Telemetry</h2>
+        
+        <div class="form-container">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-4 fw-bold"></div>
+                
+                <div class="mb-4">
+                    <label asp-for="MeterId" class="form-label">Hardware Node Identifier</label>
+                    <select asp-for="MeterId" asp-items="ViewBag.MeterId" class="form-select shadow-sm">
+                        <option value="">-- Search Active Meter Registry --</option>
+                    </select>
+                    <span asp-validation-for="MeterId" class="text-danger small fw-bold mt-1 d-block"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="ReadingDate" class="form-label">Log Timestamp</label>
+                        <input asp-for="ReadingDate" class="form-control shadow-sm" type="date" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="ReadingDate" class="text-danger small fw-bold mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="UnitsConsumed" class="form-label">Consumption (kWh)</label>
+                        <div class="input-group">
+                            <input asp-for="UnitsConsumed" class="form-control shadow-sm fw-bold" placeholder="0.00" />
+                            <span class="input-group-text bg-dark text-warning border-0 fw-bold">kWh</span>
+                        </div>
+                        <span asp-validation-for="UnitsConsumed" class="text-danger small fw-bold mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <hr class="my-5" style="opacity: 0.1;" />
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-cancel">
+                        <i class="bi bi-arrow-left me-2"></i>Abort
+                    </a>
+                    <button type="submit" class="btn btn-save shadow-lg">
+                        <i class="bi bi-shield-check-fill me-2"></i>Authorize Log Entry
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="mt-5 text-center text-muted small fw-bold uppercase letter-spacing-1">
+            <i class="bi bi-lock-fill me-1"></i> Secure Personnel Terminal — Chennai Grid Hub — April 2026
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

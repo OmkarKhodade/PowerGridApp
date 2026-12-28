@@ -1,0 +1,112 @@
+﻿@{
+    ViewData["Title"] = "System Exception";
+    
+    // Dynamic Layout Selection: Ensures the user stays in their specific portal even on error
+    if (User.IsInRole("Admin") || User.IsInRole("MeterReader") || User.IsInRole("BillingOfficer") || User.IsInRole("ServiceEngineer"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("Customer"))
+    {
+        Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_Layout.cshtml";
+    }
+}
+
+<style>
+    :root {
+        --grid-danger: #dc3545;
+        --grid-dark: #212529;
+        --grid-yellow: #ffc107;
+    }
+
+    .exception-container {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+    .status-code-display {
+        font-size: 8rem; /* Ultra-big industrial scale */
+        font-weight: 900;
+        color: var(--grid-danger);
+        line-height: 0.8;
+        letter-spacing: -5px;
+        margin-bottom: 10px;
+        text-shadow: 4px 4px 0px rgba(220, 53, 69, 0.1);
+    }
+
+    .error-header {
+        font-size: 2.2rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--grid-dark);
+        letter-spacing: -1px;
+        margin-bottom: 15px;
+    }
+
+    .trace-box {
+        background: #f8f9fa;
+        padding: 25px 35px;
+        border-radius: 12px;
+        border-left: 8px solid var(--grid-dark); /* Bold Industrial border */
+        font-family: 'Cascadia Code', 'Courier New', monospace;
+        margin-top: 40px;
+        display: inline-block;
+        text-align: left;
+        max-width: 100%;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+
+    .btn-portal-return {
+        background-color: var(--grid-dark) !important;
+        color: var(--grid-yellow) !important;
+        font-weight: 800;
+        padding: 18px 45px;
+        border-radius: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: 0.3s;
+        border: none;
+    }
+
+        .btn-portal-return:hover {
+            background-color: #000 !important;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+</style>
+
+<div class="exception-container">
+    <div class="mb-4">
+        <i class="bi bi-exclamation-octagon-fill text-danger" style="font-size: 5rem;"></i>
+    </div>
+    
+    <div class="status-code-display">@ViewData["StatusCode"]</div>
+    
+    <h2 class="error-header">Grid Protocol Interrupted</h2>
+    
+    <p class="text-muted fs-5 fw-bold text-uppercase" style="letter-spacing: 1px;">
+        A critical exception occurred within the Smart Grid telemetry node.
+    </p>
+
+    @if (ViewData["OriginalPath"] != null)
+    {
+        <div class="trace-box">
+            <div class="small text-uppercase fw-bold text-muted mb-2">Failed Endpoint Trace:</div>
+            <code class="text-danger fs-5">@ViewData["OriginalPath"]</code>
+        </div>
+    }
+
+    <div class="mt-5 pt-3">
+        <a href="/" class="btn btn-portal-return shadow-lg">
+            <i class="bi bi-shield-lock-fill me-2"></i> RE-AUTHORIZE & RETURN TO PORTAL
+        </a>
+    </div>
+    
+    <div class="mt-5 text-muted small fw-bold">
+        <i class="bi bi-cpu me-1"></i> CHENNAI HUB DIAGNOSTICS — APRIL 2026
+    </div>
+</div>

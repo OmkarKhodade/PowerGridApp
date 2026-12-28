@@ -1,0 +1,221 @@
+﻿@using Microsoft.AspNetCore.Identity
+@model List<PowerGridApp.Components.Users>
+@inject UserManager<Users> userManager;
+
+@{
+    ViewData["Title"] = "Global User Registry";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-green: #198754;
+        --grid-dark: #1e293b;
+        --bg-light: #f1f5f9;
+        --border-color: #e2e8f0;
+    }
+
+    .page-wrapper {
+        padding: 40px 20px;
+        background-color: var(--bg-light);
+        min-height: 90vh;
+    }
+
+    /* Heavy Industrial Corporate Header */
+    .registry-header {
+        background: #ffffff;
+        padding: 50px;
+        border-radius: 24px;
+        border-top: 10px solid var(--grid-yellow);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.04);
+        margin-bottom: 40px;
+        border: 1px solid var(--border-color);
+    }
+
+    .main-title {
+        font-size: 2.2rem;
+        font-weight: 900;
+        color: var(--grid-dark);
+        text-transform: uppercase;
+        letter-spacing: -1.5px;
+        margin: 0;
+    }
+
+    /* Role Badges - Optimized for Grid Roles */
+    .role-tag {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        padding: 6px 14px;
+        border-radius: 50px;
+        letter-spacing: 1px;
+        display: inline-block;
+    }
+    .role-admin { background: #fee2e2; color: #991b1b; }
+    .role-customer { background: #f1f5f9; color: #475569; }
+    .role-meter { background: #e0f2fe; color: #075985; }
+    .role-billing { background: #fef3c7; color: #92400e; }
+    .role-engineer { background: #dcfce7; color: #166534; }
+
+    /* Action Styling */
+    .btn-action {
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        transition: 0.3s;
+    }
+
+    .btn-create-staff {
+        background: var(--grid-dark);
+        color: white;
+        border: none;
+    }
+
+    .btn-create-staff:hover {
+        background: #000;
+        color: var(--grid-yellow);
+        transform: translateY(-3px);
+    }
+
+    .registry-card {
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+    }
+
+    .table-registry thead th {
+        background: #f8fafc;
+        padding: 25px;
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: #64748b;
+        text-transform: uppercase;
+        border-bottom: 2px solid var(--bg-light);
+    }
+
+    .table-registry tbody td {
+        padding: 30px 25px;
+        border-bottom: 1px solid var(--bg-light);
+        vertical-align: middle;
+    }
+
+    .user-name {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--grid-dark);
+    }
+
+    .status-active { color: var(--grid-green); font-weight: 800; }
+    .status-inactive { color: #ef4444; font-weight: 800; }
+</style>
+
+<div class="page-wrapper">
+    <div class="container-fluid">
+        <div class="registry-header d-flex justify-content-between align-items-center shadow-sm">
+            <div>
+                <h1 class="main-title">User Security Registry</h1>
+                <p class="text-muted mb-0 mt-2 fs-5">Identity provisioning and grid access authorization terminal.</p>
+            </div>
+            <div>
+                <a asp-action="CreateEmployee" class="btn btn-action btn-create-staff shadow-sm">
+                    <i class="bi bi-person-plus-fill me-2 text-warning"></i> Provision Staff Node
+                </a>
+            </div>
+        </div>
+
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success border-0 shadow-sm rounded-4 p-3 mb-4 d-flex align-items-center">
+                <i class="bi bi-check-circle-fill fs-4 me-3"></i>
+                <span class="fw-bold">@TempData["Message"]</span>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="registry-card shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-registry mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%">Identity Profile</th>
+                            <th style="width: 25%">System Role</th>
+                            <th style="width: 20%" class="text-center">Security Status</th>
+                            <th style="width: 25%" class="text-end">Authorization Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="user-name">@user.FullName</div>
+                                    <div class="text-muted small">@user.Email</div>
+                                </td>
+                                <td>
+                                    @{
+                                        var roles = await userManager.GetRolesAsync(user);
+                                        string roleName = roles.FirstOrDefault() ?? "Unassigned";
+                                        string roleCss = roleName switch
+                                        {
+                                            "Admin" => "role-admin",
+                                            "Customer" => "role-customer",
+                                            "MeterReader" => "role-meter",
+                                            "BillingOfficer" => "role-billing",
+                                            "ServiceEngineer" => "role-engineer",
+                                            _ => "role-customer"
+                                        };
+                                    }
+                                    <span class="role-tag @roleCss">
+                                        @roleName
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    @if (user.IsActive)
+                                    {
+                                        <span class="status-active small text-uppercase">
+                                            <i class="bi bi-shield-fill-check me-1"></i> Authenticated
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-inactive small text-uppercase">
+                                            <i class="bi bi-shield-fill-x me-1"></i> Access Revoked
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <form asp-action="ToggleStatus" asp-route-id="@user.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        @if (user.IsActive)
+                                        {
+                                            <button type="submit" class="btn btn-sm btn-outline-danger px-4 rounded-3 fw-bold" 
+                                                    onclick="return confirm('REVOKE system access for @user.FullName?');">
+                                                Deactivate
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="btn btn-sm btn-outline-success px-4 rounded-3 fw-bold">
+                                                Authorize Access
+                                            </button>
+                                        }
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="mt-4 text-center text-muted small">
+            <i class="bi bi-lock-fill me-1"></i> SECURE GATEWAY — CHENNAI HUB — APRIL 2026
+        </div>
+    </div>
+</div>

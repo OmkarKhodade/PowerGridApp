@@ -1,0 +1,166 @@
+@model PowerGridApp.Components.Meter
+@{
+    ViewData["Title"] = "Decommission Meter Asset";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-yellow: #ffc107;
+        --grid-green: #198754;
+        --grid-dark: #212529;
+        --grid-danger: #dc3545;
+    }
+
+    .page-container {
+        padding: 50px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    /* Industrial Deletion Card */
+    .delete-card {
+        max-width: 850px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 15px 45px rgba(0,0,0,0.12);
+        border-top: 8px solid var(--grid-danger); /* Signature Red accent for removal */
+    }
+
+    .delete-header {
+        background-color: #fff8f8;
+        padding: 40px;
+        text-align: center;
+        border-bottom: 2px solid #fee2e2;
+    }
+
+    .main-warning-title {
+        font-size: 2.2rem; /* Consistent Big Font Scale */
+        font-weight: 800;
+        color: var(--grid-danger);
+        text-transform: uppercase;
+        letter-spacing: -1px;
+        margin-bottom: 5px;
+    }
+
+    .delete-body {
+        padding: 45px;
+    }
+
+    /* Asset Identity Box */
+    .meter-info-box {
+        background-color: #f8f9fa;
+        padding: 30px;
+        border-radius: 12px;
+        border: 2px solid #eee;
+        margin-bottom: 35px;
+    }
+
+    .meter-id-title {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--grid-dark);
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    /* Definition List Scaling */
+    dt {
+        color: #6c757d;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+        margin-top: 5px;
+    }
+
+    dd {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--grid-dark);
+        margin-bottom: 0;
+    }
+
+    /* Action Buttons - Large Scale */
+    .btn-delete-confirm {
+        background-color: var(--grid-danger) !important;
+        color: white;
+        font-weight: 800;
+        padding: 15px 40px;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        border: none;
+        transition: 0.3s;
+        text-transform: uppercase;
+    }
+
+        .btn-delete-confirm:hover {
+            background-color: #bb2d3b !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(220, 53, 69, 0.3);
+        }
+
+    .btn-cancel-safe {
+        background-color: var(--grid-green) !important;
+        color: white;
+        font-weight: 700;
+        padding: 15px 40px;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: 0.3s;
+        display: inline-block;
+    }
+    
+        .btn-cancel-safe:hover {
+            background-color: #146c43 !important;
+            transform: translateY(-2px);
+        }
+</style>
+
+<div class="page-container">
+    <div class="delete-card">
+        <div class="delete-header">
+            <div class="mb-3">
+                <i class="bi bi-exclamation-octagon-fill text-danger" style="font-size: 4rem;"></i>
+            </div>
+            <h1 class="main-warning-title">Decommission Asset</h1>
+            <p class="text-muted fs-5 mb-0">Warning: Deleting a meter will permanently remove its historical synchronization data.</p>
+        </div>
+
+        <div class="delete-body">
+            <div class="meter-info-box">
+                <h4 class="meter-id-title">
+                    <i class="bi bi-speedometer2 me-3 text-warning"></i>METER NO: @Model.MeterNumber
+                </h4>
+                <hr />
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Registered Owner</dt>
+                    <dd class="col-sm-8">@(Model.Consumer?.Name ?? "UNASSIGNED SYSTEM ASSET")</dd>
+                </dl>
+            </div>
+
+            <div class="mt-4 pt-4 border-top text-center">
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="MeterId" />
+                    
+                    <a asp-action="Index" class="btn btn-cancel-safe shadow-sm me-3">
+                        <i class="bi bi-arrow-left me-2"></i>Abort (Keep Asset)
+                    </a>
+                    
+                    <button type="submit" class="btn btn-delete-confirm shadow-sm">
+                        <i class="bi bi-trash-fill me-2"></i>Confirm Deletion
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4 text-center text-muted small">
+        <i class="bi bi-shield-lock me-1"></i> Smart Grid Administrative Console — Data integrity check active.
+    </div>
+</div>

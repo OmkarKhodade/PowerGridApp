@@ -1,0 +1,208 @@
+﻿@using Microsoft.AspNetCore.Identity;
+@using PowerGridApp.Components
+@inject SignInManager<Users> signInManager;
+@inject UserManager<Users> userManager;
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Customer Portal</title>
+    
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <style>
+            :root {
+                --grid-yellow: #ffc107;
+                --grid-green: #198754;
+                --grid-dark: #212529;
+                --grid-header-height: 85px;
+            }
+
+            body {
+                background-color: #f0f2f5;
+                font-size: 1.1rem;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                color: var(--grid-dark);
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .navbar {
+                background-color: var(--grid-dark) !important;
+                border-bottom: 5px solid var(--grid-yellow);
+                box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+                min-height: var(--grid-header-height);
+                padding: 0.5rem 2rem;
+            }
+
+            .navbar-brand {
+                font-size: 1.6rem;
+                font-weight: 900;
+                color: var(--grid-yellow) !important;
+                letter-spacing: 1.5px;
+                text-transform: uppercase;
+            }
+
+            .nav-link {
+                color: #ffffff !important;
+                font-weight: 600;
+                font-size: 1.1rem;
+                transition: all 0.3s ease;
+                margin: 0 10px;
+            }
+
+                .nav-link:hover {
+                    color: var(--grid-yellow) !important;
+                }
+
+            .dropdown-menu {
+                background: #ffffff;
+                border: none;
+                border-top: 6px solid var(--grid-yellow);
+                border-radius: 12px;
+                box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+                padding: 10px 0;
+                min-width: 250px;
+            }
+
+            .dropdown-item {
+                padding: 12px 20px;
+                font-weight: 600;
+                color: var(--grid-dark);
+            }
+
+                .dropdown-item i {
+                    margin-right: 12px;
+                    color: var(--grid-green);
+                }
+
+            .user-greeting {
+                color: var(--grid-yellow);
+                font-weight: 800;
+                font-size: 1.1rem;
+                padding-right: 20px;
+                margin-right: 20px;
+                border-right: 2px solid #444;
+            }
+
+            .btn-logout {
+                background: none;
+                border: 2px solid #dc3545;
+                color: #dc3545 !important;
+                border-radius: 10px;
+                padding: 8px 25px !important;
+                font-weight: 700;
+                text-transform: uppercase;
+                transition: 0.3s;
+            }
+
+                .btn-logout:hover {
+                    background-color: #dc3545;
+                    color: white !important;
+                }
+
+            .main-card {
+                background: white;
+                border-radius: 20px;
+                padding: 45px;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.06);
+                margin-top: 40px;
+                margin-bottom: 60px;
+                border-left: 10px solid var(--grid-yellow); /* Matching Admin accent thickness */
+            }
+
+            .footer {
+                background: var(--grid-dark);
+                color: #adb5bd;
+                padding: 40px 0;
+                border-top: 5px solid var(--grid-yellow);
+                margin-top: auto;
+            }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-lightning-charge-fill me-2 text-warning"></i> SMART GRID
+                </a>
+                <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        @if (signInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Customer" asp-action="Index">Dashboard</a>
+                            </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="customerMenu" data-bs-toggle="dropdown">
+                                    <i class="bi bi-person-circle text-warning me-1"></i> SERVICES
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Customer" asp-action="MyProfile"><i class="bi bi-person"></i> My Profile</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Meter" asp-action="Index"><i class="bi bi-hash"></i> My Meters</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Reading" asp-action="Index"><i class="bi bi-calendar-check"></i> Usage History</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Billing" asp-action="Index"><i class="bi bi-receipt"></i> Billing History</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger fw-bold" asp-controller="Outage" asp-action="Create"><i class="bi bi-exclamation-triangle"></i> Report Failure</a></li>
+                                </ul>
+                            </li>
+                            
+                            @* Only show Analytics to customers if required by project; otherwise, it’s a staff function *@
+                            <li class="nav-item"><a class="nav-link" asp-controller="Report" asp-action="Index">Analytics</a></li>
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav ms-auto align-items-center">
+                        @if (signInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item">
+                                <span class="user-greeting">
+                                    <i class="bi bi-check-circle-fill me-2"></i> @User.Identity?.Name
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn-logout">Logout</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Login</a></li>
+                            <li class="nav-item"><a class="nav-link btn btn-warning text-dark fw-bold px-4 rounded-3" asp-controller="Account" asp-action="Register">Register</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main">
+            <div class="main-card shadow-sm">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <footer class="footer text-center">
+        <div class="container">
+            <span class="fw-bold text-white-50 uppercase">Smart Power Grid System &copy; 2026</span>
+            <br />
+            <small class="text-muted text-uppercase letter-spacing-1">Reliability & Efficiency in Utility Management | Customer Hub</small>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

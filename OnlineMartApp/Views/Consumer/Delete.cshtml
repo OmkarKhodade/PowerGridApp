@@ -1,0 +1,169 @@
+﻿@model PowerGridApp.Components.Consumer
+@{
+    ViewData["Title"] = "Decommission Consumer Node";
+    // Deletion is strictly an Admin/Management function
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    :root {
+        --grid-danger: #dc3545;
+        --grid-dark: #212529;
+        --grid-yellow: #ffc107;
+    }
+
+    .page-container {
+        padding: 60px 20px;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    /* Industrial Warning Card */
+    .delete-container {
+        background: white;
+        padding: 50px;
+        border-radius: 20px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+        border-top: 12px solid var(--grid-danger); /* Red Industrial Accent */
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .warning-header {
+        color: var(--grid-danger);
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: -1px;
+        display: flex;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    /* Data Display Labels */
+    dt {
+        color: #64748b;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 800;
+        margin-top: 20px;
+    }
+
+    dd {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--grid-dark);
+        border-bottom: 2px solid #f1f5f9;
+        padding-bottom: 8px;
+        margin-bottom: 0;
+    }
+
+    /* Action Buttons */
+    .btn-confirm-delete {
+        background-color: var(--grid-danger) !important;
+        color: white !important;
+        font-weight: 800;
+        padding: 18px 45px;
+        border-radius: 12px;
+        text-transform: uppercase;
+        border: none;
+        transition: 0.3s;
+        letter-spacing: 1px;
+    }
+
+        .btn-confirm-delete:hover {
+            background-color: #a71d2a !important;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(220, 53, 69, 0.2);
+        }
+
+    .btn-abort {
+        background-color: var(--grid-dark);
+        color: white !important;
+        font-weight: 700;
+        padding: 18px 35px;
+        border-radius: 12px;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+
+        .btn-abort:hover {
+            background-color: #000;
+        }
+
+    .impact-notice {
+        background-color: #fff5f5;
+        border-left: 6px solid var(--grid-danger);
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 35px;
+        color: #842029;
+    }
+</style>
+
+<div class="page-container">
+    <div class="container">
+        <div class="delete-container">
+            <h2 class="warning-header">
+                <i class="bi bi-exclamation-octagon-fill fs-1 me-3"></i>
+                Confirm Node Decommissioning
+            </h2>
+
+            <p class="fs-5 text-muted mb-4">
+                You are about to permanently remove the following consumer identity from the Smart Grid Registry.
+                This action will archive all associated telemetry data.
+            </p>
+
+            <hr class="my-4" style="opacity: 0.1;" />
+
+            <dl class="row">
+                <dt class="col-sm-4">Full Identity Name</dt>
+                <dd class="col-sm-8">@Model.Name</dd>
+
+                <dt class="col-sm-4">Primary Contact Node</dt>
+                <dd class="col-sm-8 font-monospace">@Model.PhoneNo</dd>
+
+                <dt class="col-sm-4">Registry Email</dt>
+                <dd class="col-sm-8">@Model.EmailAddress</dd>
+
+                <dt class="col-sm-4">Physical Installation</dt>
+                <dd class="col-sm-8 text-uppercase small">
+                    @Model.HouseNo, @Model.AddressLine1, @Model.District, @Model.PostalCode
+                </dd>
+            </dl>
+
+            <div class="impact-notice shadow-sm">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-shield-lock-fill fs-3 me-3"></i>
+                    <div>
+                        <strong>SECURE PROTOCOL WARNING:</strong>
+                        Deleting this node will disconnect all linked Smart Meters.
+                        Historical billing cycles for <strong>@Model.Name</strong> will be moved to cold storage.
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-5" style="opacity: 0.1;" />
+
+            <form asp-action="Delete" method="post">
+                @Html.AntiForgeryToken()
+                @* Use 'Id' or 'ConsumerId' depending on your model property name *@
+                <input type="hidden" asp-for="ConsumerId" />
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-abort">
+                        <i class="bi bi-arrow-left me-2"></i>Abort Changes
+                    </a>
+                    <button type="submit" class="btn btn-confirm-delete shadow-lg">
+                        <i class="bi bi-trash3-fill me-2"></i>Confirm Purge
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="mt-5 text-center text-muted small fw-bold">
+            <i class="bi bi-lock-fill me-1"></i> SECURE ADMINISTRATIVE TERMINAL — AUDIT LOG ACTIVE — APRIL 2026
+        </div>
+    </div>
+</div>
